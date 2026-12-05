@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12332f">
+<title>COS4861 Trace Lab</title>
+<style>
+:root{color-scheme:light;--ink:#182d2a;--muted:#4c605a;--paper:#fffdf7;--bg:#f2f0e7;--line:#d6ddd2;--green:#12604d;--deep:#12332f;--accent:#dbf2dc;--orange:#f7dcab;--red:#812e25}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{background:var(--deep);color:white;padding:14px max(16px,calc((100% - 1000px)/2));display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:1.15rem;font-weight:750}.module{color:#bde3d4;font-size:.85rem;display:block}.status{font-size:.82rem;text-align:right;color:#dbf2dc}
+main{width:min(1000px,calc(100% - 32px));margin:26px auto 48px}
+h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.08;margin:0 0 12px;letter-spacing:-.045em}
+h2{font-size:1.18rem;margin:0 0 10px} p{margin:0 0 14px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+.lead{font-size:1.09rem;max-width:65ch}.muted,.note{color:var(--muted)}.note{font-size:.9rem}.note:last-child{margin-bottom:0}
+.eyebrow{font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--green);font-size:.8rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.actions:first-child{margin-top:0}
+button{font:inherit;cursor:pointer;color:var(--green);border:1px solid var(--green);background:var(--paper);padding:9px 14px;border-radius:9px;font-weight:650;min-height:44px}
+button:hover{background:var(--accent)}.primary{background:var(--green);color:white}.primary:hover{background:var(--deep)}
+:focus-visible{outline:3px solid #a56813;outline-offset:3px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 16px}
+.steps li,.tag{padding:3px 9px;border-radius:7px;background:#e2e7dd;color:var(--ink);font-size:.82rem}.steps [aria-current]{background:var(--deep);color:white}.tag{display:inline-block;background:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:10px 0 12px} caption{text-align:left;font-weight:700;margin-bottom:5px}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:6px 8px} th{font-weight:650}
+.state,.trace-word{font-family:ui-monospace,Consolas,monospace}
+.trace-word{font-size:1.25rem;font-weight:700;letter-spacing:.1em}
+.field{display:grid;gap:4px;margin:0 0 10px}.field label{font-weight:650}
+input,select{font:inherit;border:1px solid #87978c;border-radius:8px;background:white;color:var(--ink);width:100%;min-width:0;padding:8px;min-height:44px}
+[aria-invalid=true]{border:2px solid var(--red)}
+.feedback{padding:10px 12px;margin:12px 0;background:var(--accent);border-radius:8px}.feedback:empty{display:none}.warning{background:#fae9d2;color:#6c3f0a}
+.summary{max-width:760px}details{margin:10px 0}summary{cursor:pointer;font-weight:700;color:var(--green)}
+.live-time{font-variant-numeric:tabular-nums;font-weight:700}.time-end{color:var(--red)}
+.stack>*+*{margin-top:14px}ol,ul{padding-left:22px}
+@media(max-width:660px){.layout{grid-template-columns:minmax(0,1fr)} main{margin-top:18px}.panel{padding:14px}header{padding:12px 16px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="module">UNISA COS4861 · PRIVATE STUDY</span>Trace Lab</div><div class="status" id="storage-status" role="status"></div></header>
+<main id="app"></main>
+<noscript>This offline lesson needs JavaScript enabled in your browser.</noscript>
+<script>
+'use strict';
+
+const machines = {
+  suffix: {states: [0, 1], start: 0, accept: [1], moves: [
+    {a: [0], b: [0, 1]}, {a: [], b: []}
+  ]},
+  contains: {states: [0, 1, 2], start: 0, accept: [2], moves: [
+    {a: [0, 1], b: [0]}, {a: [], b: [2]}, {a: [2], b: [2]}
+  ]},
+  pairs: {states: [0, 1, 2], start: 0, accept: [0], moves: [
+    {a: [1, 2], b: []}, {a: [], b: [0]}, {a: [], b: []}
+  ]},
+  split: {states: [0, 1, 2], start: 0, accept: [2], moves: [
+    {a: [1, 2], b: []}, {a: [], b: [2]}, {a: [0], b: []}
+  ]},
+  parity: {states: [0, 1, 2], start: 0, accept: [0], moves: [
+    {a: [1], b: [0, 2]}, {a: [0], b: []}, {a: [], b: [1]}
+  ]}
+};
+const item = (machine, word) => ({machine, word});
+const lesson = [item('suffix', 'ab'), item('contains', 'aab'), item('pairs', 'aba'), item('pairs', '')];
+const retrieval = [
+  [item('split','ab'), item('pairs','aa'), item('split','')],
+  [item('parity','bba'), item('split','abb'), item('parity','')],
+  [item('contains','baba'), item('split','aa'), item('suffix','')],
+  [item('suffix','abba'), item('pairs','abab'), item('parity','ab')]
+];
+const timed = [
+  [item('contains','babb'), item('split','aba'), item('contains','')],
+  [item('parity','baba'), item('pairs','abb'), item('suffix','bab')]
+];
+const reasons = {
+  final: 'At least one accepting state remains after all the input.',
+  nonfinal: 'Some states remain after all the input, but none is accepting.',
+  empty: 'No state remains after all the input.',
+  early: 'An accepting state appeared at some point in the trace.'
+};
+const DAY = 86400000;
+const TIME_LIMIT = 180000;
+const KEY = 'cos4861-trace-lab-v1';
+const fresh = () => ({
+  version: 1, level: 0, level3At: null, foundation: false, due: null,
+  repair: false, nextRetrieval: 0, nextTimed: 0, errors: [], history: [], session: null
+});
+const app = document.querySelector('#app');
+let data = fresh();
+let storageAvailable = true;
+try {
+  const stored = JSON.parse(localStorage.getItem(KEY));
+  if (stored?.version === 1) data = stored;
+} catch {
+  // An unreadable save may be replaced when a new session starts.
+}
+let screen = data.session ? 'resume' : 'home';
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+  document.querySelector('#storage-status').textContent =
+    storageAvailable ? 'Progress saved on this browser' : 'Progress lasts for this open tab';
+}
+
+function solve(exercise) {
+  const machine = machines[exercise.machine];
+  const sets = [[machine.start]];
+  for (const symbol of exercise.word) {
+    const states = sets.at(-1);
+    const next = new Set(states.flatMap(state => machine.moves[state][symbol]));
+    sets.push([...next].sort((a,b) => a-b));
+  }
+  const last = sets.at(-1);
+  const accepted = last.some(state => machine.accept.includes(state));
+  return {sets, decision: accepted ? 'accept' : 'reject',
+    reason: accepted ? 'final' : last.length ? 'nonfinal' : 'empty'};
+}
+
+function parseSet(input) {
+  let value = input.trim().normalize('NFKC').toLowerCase();
+  if (value === '∅' || value === '{}' || value === 'empty' || value === 'empty set') return [];
+  if (value.startsWith('{') && value.endsWith('}')) {
+    value = value.slice(1, -1).trim();
+    if (!value) return [];
+  }
+  if (!/^q?\d+(?:(?:\s*,\s*|\s+)q?\d+)*$/.test(value)) return null;
+  return [...new Set(value.split(/[\s,]+/).map(part => Number(part.replace(/^q/, ''))))].sort((a,b) => a-b);
+}
+
+function stateSet(states) {
+  return states.length ? '{' + states.map(n => 'q' + n).join(', ') + '}' : '∅';
+}
+const wordLabel = word => word || 'ε';
+
+function grade(exercise, draft) {
+  const answer = solve(exercise);
+  const marks = answer.sets.map((states, i) =>
+    JSON.stringify(parseSet(draft['s'+i] ?? '')) === JSON.stringify(states));
+  return [...marks, draft.decision === answer.decision, draft.reason === answer.reason];
+}
+
+function bank(session) {
+  if (session.kind === 'learn') return lesson;
+  if (session.kind === 'repair') return [lesson[0]];
+  return session.items;
+}
+
+function current() {
+  return bank(data.session)[data.session.index];
+}
+
+function isGuided(session) {
+  return session.kind === 'repair' || (session.kind === 'learn' && session.index === 0);
+}
+
+function begin(kind) {
+  if (data.session) return;
+  if (kind === 'retrieve' && (!data.due || Date.now() < data.due || data.repair || !retrieval[data.nextRetrieval])) return;
+  if (kind === 'timed' && (!data.foundation || !timed[data.nextTimed])) return;
+  const now = Date.now();
+  const round = kind === 'retrieve' ? data.nextRetrieval : kind === 'timed' ? data.nextTimed : 0;
+  const items = kind === 'retrieve' ? [...retrieval[round]] : timed[round];
+  if (kind === 'retrieve') {
+    const focus = data.errors.at(-1)?.code;
+    const priorities = {
+      start: e => Number(!e.word),
+      union: e => solve(e).sets.filter(states => states.length>1).length,
+      transfer: e => Number(!e.word || solve(e).reason === 'empty'),
+      decision: e => Number(solve(e).reason !== 'final'),
+      reason: e => Number(solve(e).reason !== 'final')
+    };
+    const priority = priorities[focus];
+    if (priority) items.sort((a,b) => priority(b)-priority(a));
+  }
+  data.session = {kind, items, index: 0, draft: {}, first: null, scored: [], hints: [], wrong: null,
+    checked: false, log: [], started: now, deadline: null, itemStarted: now, duration: 0};
+  screen = kind === 'learn' || kind === 'repair' ? 'teach' : 'ready';
+  data.session.resume = screen;
+  save();
+  render();
+}
+
+function goToExercise() {
+  const session = data.session;
+  session.deadline ??= session.kind === 'retrieve' || session.kind === 'timed' ? Date.now() + TIME_LIMIT : null;
+  session.itemStarted = Date.now();
+  screen = 'exercise';
+  session.resume = screen;
+  save();
+  render();
+}
+
+function schedule(percent, assisted, now) {
+  if (percent < 60) return {days: 1, repair: true};
+  if (percent < 80 || assisted) return {days: 1, repair: false};
+  return {days: percent >= 90 ? 5 : 3, repair: false};
+}
+
+function finalise() {
+  const session = data.session;
+  const entries = session.scored;
+  const marks = entries.reduce((sum, entry) => sum + entry.correct, 0);
+  const total = entries.reduce((sum, entry) => sum + entry.total, 0);
+  const percent = total ? 100*marks/total : 0;
+  const assisted = entries.some(entry => entry.assisted);
+  const now = Date.now();
+  const onTime = session.deadline !== null && entries.every(entry => entry.submitted <= session.deadline);
+  if (session.kind === 'repair') {
+    data.repair = false;
+    data.level = Math.max(2, data.level);
+  } else {
+    const transfer = session.kind === 'learn' ? entries.slice(1) : entries;
+    const transferPass = transfer.reduce((sum, entry) => sum + entry.correct, 0) >=
+      0.8*transfer.reduce((sum, entry) => sum + entry.total, 0);
+    const independent = !assisted && percent >= 80 && transferPass;
+    const delayed = data.level3At !== null && session.started - data.level3At >= 3*DAY;
+    if (session.kind === 'retrieve' && independent && delayed && onTime) data.level = 4;
+    if (independent && data.level < 3) {
+      data.level = 3;
+      data.level3At = now;
+    }
+    if (session.kind === 'learn') data.foundation = true;
+    if (session.kind === 'retrieve') data.nextRetrieval++;
+    if (session.kind === 'timed') data.nextTimed++;
+    if (session.kind !== 'timed') {
+      const next = schedule(percent, assisted, now);
+      data.due = retrieval[data.nextRetrieval] ? now + next.days*DAY : null;
+      data.repair = next.repair && data.due !== null;
+    }
+  }
+  data.errors.push(...session.log);
+  data.history.push({kind: session.kind, entries, marks, total, assisted, onTime, at: now,
+    seconds: Math.round((session.duration || 0)/1000)});
+  data.session = null;
+  screen = 'summary';
+  save();
+  render();
+}
+
+function formatDue() {
+  return new Intl.DateTimeFormat('en-ZA', {dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Johannesburg'})
+    .format(data.due) + ' SAST';
+}
+
+const action = (name, label, primary=false) =>
+  '<button type="button" data-action="'+name+'"'+(primary?' class="primary"':'')+'>'+label+'</button>';
+
+function machineTable(id) {
+  const m = machines[id];
+  return '<table><caption>Transition table δ</caption><thead><tr><th scope="col">State</th><th scope="col">Read a</th><th scope="col">Read b</th></tr></thead><tbody>'+
+    m.states.map(state => '<tr><th scope="row"><span class="state">q'+state+'</span>'+
+      (state === m.start ? ' · start' : '')+(m.accept.includes(state) ? ' · accepting' : '')+
+      '</th><td class="state">'+stateSet(m.moves[state].a)+'</td><td class="state">'+stateSet(m.moves[state].b)+'</td></tr>').join('')+
+    '</tbody></table>';
+}
+
+function home() {
+  const due = data.due !== null && Date.now() >= data.due;
+  const lastError = data.errors.at(-1);
+  return '<div class="summary stack"><section class="panel"><p class="eyebrow">5–10 minute foundation</p>'+
+    '<h1>Trace a string through an NFSA</h1><p class="lead">Work out where each symbol can take you. Then decide whether the machine accepts the whole string.</p>'+
+    '<p class="note">Original COS4861 practice · Outcome 1 · Alphabet Σ = {a, b}</p>'+
+    '<div class="actions">'+(!data.foundation ? action('learn','Start lesson',true) :
+      due && !data.repair ? action('retrieve','Start due retrieval',true) :
+      data.repair ? action('repair','Repair with guided trace',true) :
+      action('repair','Review the worked trace',true))+'</div></section>'+
+    '<section class="panel"><h2>Your progress</h2><p><span class="tag">Mastery '+data.level+' / 4</span> '+['Unassessed','Rule recognised','Guided trace completed','Independent transfer','Delayed timed transfer'][data.level]+'</p>'+
+    (data.due ? '<p>Next retrieval '+(due ? 'is due now.' : formatDue()+'.')+'</p>' :
+      data.foundation ? '<p>All four retrieval sets in this version have been used.</p>' : '<p class="note">Finish the first loop to schedule a fresh retrieval set.</p>')+
+    (lastError ? '<p>Review focus · '+errorLabel(lastError.code)+'</p>' : '')+
+    (data.foundation && timed[data.nextTimed] ? '<div class="actions">'+action('timed','3-minute timed drill')+'</div>' :
+      data.foundation ? '<p class="note">Both timed drill sets have been used.</p>' : '<p class="note">The timed drill opens after the foundation.</p>')+
+    (data.history.length ? '<div class="actions">'+action('summary','Last result')+'</div>' : '')+
+    '</section></div>';
+}
+
+function teach() {
+  return '<p class="eyebrow">Model · Original example</p><h1>Keep every possible state</h1>'+
+  '<p class="lead">An automaton is a small machine that reads a string one symbol at a time. In NLP it can recognise whether a string matches a pattern, such as a word ending.</p>'+
+  '<div class="layout"><section class="panel">'+machineTable('suffix')+
+  '<p class="note"><b>Notation.</b> q₀ is the start state. A is the set of accepting states. δ(q, x) gives all destinations from q on symbol x. ∅ is the empty set. ε is an empty input string.</p></section>'+
+  '<section class="panel"><h2>Worked trace for <span class="state">ba</span></h2><ol>'+
+  '<li>Before reading, the active set is <b>{q0}</b>.</li>'+
+  '<li>Read <b>b</b>. From q0 you can go to q0 or q1, so keep <b>{q0, q1}</b>.</li>'+
+  '<li>Read <b>a</b>. q0 leads to {q0}. q1 leads to ∅. Their union is <b>{q0}</b>.</li>'+
+  '<li>Reject. The input is exhausted and q1, the accepting state, is absent.</li></ol>'+
+  '<p class="note">These machines have no ε-transitions. For ε as input, read zero symbols and check the start set.</p>'+
+  '<details><summary>Optional 20-second check</summary><p>If the active set becomes ∅, can another symbol bring any state back? Say why, then open the answer.</p>'+
+  '<details><summary>Show answer</summary><p>No. There are no active states from which to take a transition.</p></details></details>'+
+  '<div class="actions">'+action('exercise','Try a guided trace',true)+action('pause','Pause')+'</div></section></div>';
+}
+
+function field(key, label, options=false) {
+  const head = '<div class="field"><label for="'+key+'">'+label+'</label>';
+  if (!options) return head+'<input id="'+key+'" name="'+key+'" type="text" maxlength="80" autocomplete="off" spellcheck="false"></div>';
+  return head+'<select id="'+key+'" name="'+key+'"><option value="">Choose…</option>'+
+    Object.entries(options).map(([value, text]) => '<option value="'+value+'">'+text+'</option>').join('')+'</select></div>';
+}
+
+function errorLabel(code) {
+  return {start:'Start set and ε (C)', union:'Union of destinations (P)', decision:'Whole-string acceptance (C)',
+    reason:'Justifying acceptance or rejection (C)', transfer:'Empty input or a dead branch (T)'}[code];
+}
+
+function stepError(step, exercise) {
+  const length = exercise.word.length;
+  if (step === 0) return length ? 'start' : 'transfer';
+  if (step <= length) return solve(exercise).sets[step].length ? 'union' : 'transfer';
+  return step === length+1 ? 'decision' : 'reason';
+}
+
+function stepHelp(step, exercise, detailed) {
+  const {sets, decision, reason} = solve(exercise);
+  const length = exercise.word.length;
+  if (step === 0) return detailed ? 'The initial set is '+stateSet(sets[0])+'.' :
+    'Before reading a symbol, the active set contains only the start state.';
+  if (step <= length) {
+    const letter = exercise.word[step-1];
+    if (!detailed) return 'At symbol '+step+' ('+letter+'), use only the states active after the previous prefix. Take the union of their destinations.';
+    const previous = sets[step-1];
+    const parts = previous.map(n => 'δ(q'+n+', '+letter+') = '+stateSet(machines[exercise.machine].moves[n][letter]));
+    return (parts.length ? parts.join(' and ')+'. The union is ' : 'There are no active states. The result is ')+stateSet(sets[step])+'.';
+  }
+  return detailed ? decision[0].toUpperCase()+decision.slice(1)+'. '+reasons[reason] :
+    'Use the set after all input has been read. Compare it with A, the accepting states.';
+}
+
+function ready() {
+  const retrieve = data.session.kind === 'retrieve';
+  return '<section class="panel summary"><p class="eyebrow">Original '+(retrieve?'retrieval':'timed practice')+'</p>'+
+    '<h1>'+ (retrieve?'Trace from memory':'Apply the rule under time')+'</h1>'+
+    '<p>Three fresh traces. Enter your state sets and justify each final decision. The 3-minute clock starts when you open the first trace and keeps running through interruptions. You can finish after time runs out.</p>'+
+    '<p class="note">First submissions are scored. Hints unlock after each submission. The timer measures this drill only.</p>'+
+    '<div class="actions">'+action('exercise','Start 3-minute clock',true)+action('pause','Pause')+'</div></section>';
+}
+
+function exerciseView() {
+  const s = data.session;
+  const e = current();
+  const labels = ['Guided','Independent','Transfer','Transfer · ε'];
+  const steps = s.kind === 'learn' ? labels : bank(s).map((_,i) => 'Trace '+(i+1));
+  const feedback = s.checked ? 'Trace verified. '+reasons[solve(e).reason] :
+    s.wrong !== null ? 'First step to fix · '+stepHelp(s.wrong,e,false) : '';
+  return '<ol class="steps" aria-label="Activity stages">'+steps.map((label,i) =>
+    '<li'+(s.index === i?' aria-current="step"':'')+'>'+label+'</li>').join('')+'</ol>'+
+    '<p class="eyebrow">'+(s.deadline ? '<span class="live-time" id="timer"></span> · ' : '')+'Original practice</p>'+
+    '<h1>Trace <span class="trace-word">'+wordLabel(e.word)+'</span></h1>'+
+    '<div class="layout"><section class="panel">'+machineTable(e.machine)+
+    '<p class="note">Σ = {a, b} · A = '+stateSet(machines[e.machine].accept)+' · ∅ = no destinations'+(!e.word?' · ε = zero input symbols':'')+'</p>'+
+    (isGuided(s) ? '<p class="note">Start at {q0}. Read the symbols from left to right. Use all rows for the previous active set.</p>' : '')+'</section>'+
+    '<section class="panel"><h2>Record the active sets</h2><p class="note">Enter sets like <b>{q0, q1}</b>, <b>0, 1</b> or <b>{}</b> for ∅.</p>'+
+    '<form id="trace">'+field('s0','Before input')+
+    [...e.word].map((symbol,i)=>field('s'+(i+1),'After '+e.word.slice(0,i+1)+' · read '+symbol)).join('')+
+    field('decision','Whole-string decision',{accept:'Accept',reject:'Reject'})+
+    field('reason','Reason',reasons)+
+    '<p id="feedback" role="status" class="feedback '+(s.checked?'':'warning')+'">'+feedback+'</p>'+
+    '<p id="hint" role="status" class="feedback">'+(s.hints.length && !s.checked ?
+      stepHelp(s.hints.at(-1).step,e,s.hints.at(-1).detailed) : '')+'</p>'+
+    '<div class="actions">'+(s.checked || (s.first && s.wrong !== null && !isGuided(s)) ?
+      action('next',s.index+1===bank(s).length?'See result':'Next trace',s.checked): '')+
+    (s.checked ? '' : '<button class="primary" type="submit">'+(s.first || s.wrong!==null?'Check retry':'Check trace')+'</button>')+
+    (!s.checked && (!s.deadline || s.first) ? action('hint','Hint') : '')+action('pause','Pause')+'</div></form></section></div>';
+}
+
+function resultView() {
+  const result = data.history.at(-1);
+  return '<section class="panel summary"><p class="eyebrow">Session result</p>'+
+    '<h1>'+ (result.total ? result.marks+' / '+result.total+' first-pass steps' : 'Guided repair complete')+'</h1>'+
+    '<p>Mastery '+data.level+' / 4'+(result.assisted?' · Hints used before scoring':'')+
+    (result.kind==='timed'||result.kind==='retrieve' ? (result.onTime?' · First submissions on time':' · Time limit exceeded') : '')+' · '+result.seconds+' seconds in traces</p>'+
+    (result.entries.length ? '<table><caption>Trace evidence</caption><thead><tr><th scope="col">Input</th><th scope="col">Steps</th><th scope="col">First error</th></tr></thead><tbody>'+
+      result.entries.map(e=>'<tr><th scope="row">'+wordLabel(e.word)+'</th><td>'+e.correct+' / '+e.total+(e.assisted?' · assisted':'')+'</td><td>'+(e.error?e.location+' · '+errorLabel(e.error):'—')+'</td></tr>').join('')+'</tbody></table>':'')+
+    (data.due ? '<p>Next retrieval · '+formatDue()+(data.repair?' · Complete guided repair first.':'')+'</p>' : '')+
+    '<p class="note">Corrected rule · Take the union of all active destinations at each symbol. Accept only if the final set intersects A.</p>'+
+    '<div class="actions">'+action('home','Back to progress',true)+'</div></section>';
+}
+
+function render() {
+  const views = {home, teach, ready, exercise:exerciseView, summary:resultView, resume: () =>
+    '<section class="panel summary"><p class="eyebrow">Session paused</p><h1>Pick up where you left off</h1>'+
+    '<p>Your current trace and answers are ready'+(data.session.deadline?' · The timed clock continues while paused.':'.')+'</p>'+
+    '<div class="actions">'+action('resume','Resume session',true)+'</div></section>'};
+  app.innerHTML = views[screen]();
+  if (screen === 'exercise') {
+    for (const field of document.querySelector('#trace').elements) {
+      if (!field.name) continue;
+      field.value = data.session.draft[field.name] || '';
+      field.disabled = data.session.checked;
+    }
+    const s = data.session;
+    if (s.wrong !== null) markWrong(s.wrong);
+    updateTimer();
+  }
+  const heading = app.querySelector('h1');
+  heading.tabIndex = -1;
+  heading.focus();
+}
+
+function markWrong(index) {
+  const key = index <= current().word.length ? 's'+index :
+    index === current().word.length+1 ? 'decision' : 'reason';
+  document.getElementById(key)?.setAttribute('aria-invalid','true');
+  return key;
+}
+
+function check(event) {
+  event.preventDefault();
+  const s = data.session;
+  if (s.checked) return;
+  const e = current();
+  const marks = grade(e,s.draft);
+  const missing = [...event.target.elements].find(field => field.name && !field.value.trim());
+  if (missing) {
+    document.querySelector('#feedback').classList.add('warning');
+    document.querySelector('#feedback').textContent = 'Complete each field before checking. Use {} for an empty set.';
+    missing.focus();
+    return;
+  }
+  s.wrong = marks.indexOf(false);
+  s.checked = s.wrong === -1;
+  if (s.checked) s.wrong = null;
+  const error = s.checked ? null : stepError(s.wrong,e);
+  const location = s.checked ? null : ['Initial set', ...[...e.word].map((_,i) => 'Symbol '+(i+1)), 'Decision', 'Reason'][s.wrong];
+  if (!s.first) {
+    s.first = {word:e.word, correct:marks.filter(Boolean).length, total:marks.length, error, location,
+      assisted:isGuided(s) || s.hints.length>0, submitted:Date.now()};
+    if (error) s.log.push({code:error, step:s.wrong, word:e.word, at:Date.now()});
+    if (!isGuided(s)) s.scored.push(s.first);
+  }
+  if (isGuided(s) && marks.slice(-2).every(Boolean)) {
+    data.level = Math.max(s.checked ? 2 : 1, data.level);
+  }
+  save();
+  render();
+  if (!s.checked) document.getElementById(markWrong(s.wrong)).focus();
+}
+
+function hint() {
+  const s = data.session;
+  const e = current();
+  const index = s.wrong ?? grade(e,s.draft).indexOf(false);
+  if (index === -1) {
+    document.querySelector('#hint').textContent = 'All fields are ready to check.';
+    return;
+  }
+  const detailed = s.hints.some(h => h.step === index);
+  s.hints.push({step:index,detailed});
+  save();
+  document.querySelector('#hint').textContent = stepHelp(index,e,detailed);
+}
+
+function next() {
+  const s = data.session;
+  s.duration += Date.now() - s.itemStarted;
+  if (!isGuided(s)) {
+    Object.assign(s.scored.at(-1), {hints:s.hints.length, repaired:s.checked, seconds:Math.round((Date.now()-s.itemStarted)/1000)});
+  }
+  if (s.index+1 === bank(s).length) {
+    finalise();
+    return;
+  }
+  Object.assign(s,{index:s.index+1,draft:{},first:null,hints:[],wrong:null,checked:false,itemStarted:Date.now()});
+  save();
+  render();
+}
+
+function updateTimer() {
+  const timer = document.querySelector('#timer');
+  if (!timer) return;
+  const seconds = Math.max(0,Math.ceil((data.session.deadline-Date.now())/1000));
+  timer.textContent = seconds ? Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0') : 'Time elapsed';
+  timer.classList.toggle('time-end',!seconds);
+}
+
+app.addEventListener('input', event => {
+  if (!event.target.name || screen !== 'exercise') return;
+  data.session.draft[event.target.name] = event.target.value;
+  event.target.removeAttribute('aria-invalid');
+  save();
+});
+app.addEventListener('submit', check);
+app.addEventListener('click', event => {
+  const name = event.target.closest('[data-action]')?.dataset.action;
+  if (!name) return;
+  if (['learn','repair','retrieve','timed'].includes(name)) begin(name);
+  if (name === 'exercise') goToExercise();
+  if (name === 'hint') hint();
+  if (name === 'next') next();
+  if (name === 'pause') {
+    data.session.resume = screen;
+    if (screen === 'exercise') data.session.duration += Date.now() - data.session.itemStarted;
+    screen = 'resume';
+    save();
+    render();
+  }
+  if (name === 'resume') {
+    screen = data.session.resume;
+    data.session.itemStarted = Date.now();
+    save();
+    render();
+  }
+  if (name === 'home' || name === 'summary') {
+    screen = name;
+    render();
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (!data.session || screen === 'resume') return;
+  data.session.resume = screen;
+  if (screen === 'exercise') data.session.duration += Date.now() - data.session.itemStarted;
+  save();
+});
+setInterval(updateTimer,500);
+save();
+render();
+</script>
+</body>
+</html>
