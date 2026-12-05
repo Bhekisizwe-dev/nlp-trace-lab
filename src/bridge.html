@@ -1,0 +1,15 @@
+<aside style="width:min(1000px,calc(100% - 32px));margin:20px auto">
+<button type="button" id="export-v1">Export this V1 progress</button>
+<p id="export-result" role="status">For a V1 copy in another location, place this export build beside that file and use the original filename after backing it up.</p>
+<a href="../index.html#progress">Open V2 import</a>
+</aside>
+<script>
+document.querySelector('#export-v1').addEventListener('click',()=>{
+  let snapshot;
+  try {snapshot=localStorage.getItem('cos4861-trace-lab-v1');} catch {}
+  if(!snapshot){document.querySelector('#export-result').textContent='No V1 record is visible from this browser location.';return;}
+  const url=URL.createObjectURL(new Blob([snapshot],{type:'application/json'}));
+  const anchor=document.createElement('a');anchor.href=url;anchor.download='Trace_Lab_V1_progress.json';anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+</script>
