@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Practise NLP reasoning one trace, count and derivation at a time.">
+<meta name="theme-color" content="#152c28">
+<title>NLP Trace Lab</title>
+<style>:root{color-scheme:light;--bg:#f3f2e9;--sheet:#fffef8;--ink:#202c26;--muted:#4e6056;--line:#c5cfc3;--accent:#14584b;--onaccent:#fff;--soft:#dceadf;--nav:#152c28;--navInk:#f4f7ed;--orange:#ffce89;--bad:#882e20;--badbg:#fce8da;--focus:#945d00;--mono:ui-monospace,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#15211d;--sheet:#202f29;--ink:#eef5eb;--muted:#b7cabc;--line:#536b5d;--accent:#a7ebc7;--onaccent:#123124;--soft:#304639;--nav:#101c17;--navInk:#eef5eb;--bad:#ffd7c9;--badbg:#4d2922;--focus:#ffd186}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15211d;--sheet:#202f29;--ink:#eef5eb;--muted:#b7cabc;--line:#536b5d;--accent:#a7ebc7;--onaccent:#123124;--soft:#304639;--nav:#101c17;--navInk:#eef5eb;--bad:#ffd7c9;--badbg:#4d2922;--focus:#ffd186}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.52 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;top:0;left:10px;transform:translateY(-150%);z-index:4;padding:9px;background:var(--sheet)}.skip:focus{transform:none}
+.site-head{display:flex;align-items:center;justify-content:space-between;gap:12px 26px;padding:9px max(18px,calc((100% - 1140px)/2));background:var(--nav);color:var(--navInk);border-bottom:4px solid var(--orange)}
+.site-head a{color:var(--navInk);text-decoration:none}.site-head a:hover,.site-head [aria-current]{text-decoration:underline}
+.brand{white-space:nowrap;font-size:1.1rem;font-weight:800}.mark{color:var(--orange);font:700 1.1rem var(--mono);margin-right:3px}
+nav{display:flex;gap:5px 18px;flex-wrap:wrap}nav a{display:inline-flex;align-items:center;min-height:44px}.edition,.eyebrow{font:700 .78rem var(--mono);letter-spacing:.07em}.edition{white-space:nowrap}
+main,footer{width:min(calc(100% - 36px),1140px);margin:auto}main{padding:28px 0 38px;min-height:72vh}footer{padding:12px 0 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+h1{font-size:clamp(1.85rem,4.6vw,3.5rem);line-height:1.08;letter-spacing:-.046em;margin:0 0 12px}h2{font-size:1.22rem;line-height:1.3;margin:0 0 10px}h3{font-size:1.02rem;margin:0 0 6px}p{margin:0 0 12px}p:last-child{margin-bottom:0}.eyebrow{color:var(--accent);margin-bottom:10px;text-transform:uppercase}.muted,.note{color:var(--muted)}.note{font-size:.91rem}.readable{max-width:72ch}
+.hero{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;border-block:1px solid var(--line);padding:20px 0;margin:15px 0 24px}.hero-main{align-self:center}.hero h1{max-width:15ch}.hero p{max-width:60ch}
+.workbench{background:var(--nav);color:var(--navInk);padding:20px;border-left:4px solid var(--orange)}.workbench .eyebrow{color:var(--orange)}.workbench hr{border:0;border-top:1px solid #748d83;margin:16px 0}.workbench p{color:var(--navInk)}.actions .btn,.actions button{white-space:normal}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.paper,.tile{border:1px solid var(--line);background:var(--sheet);padding:15px;min-width:0}.tile{border-top:3px solid var(--accent);display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+section+section{margin-top:18px}.grid>*,.hero>*,.exercise>*,.filters>*{margin-top:0}
+.label{display:inline-block;padding:2px 7px;color:var(--ink);background:var(--soft);font:.79rem var(--mono)}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.btn,button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:8px 12px;border-radius:3px;border:1px solid var(--accent);background:var(--sheet);color:var(--accent);font:650 .95rem/1.3 system-ui;cursor:pointer}
+.btn:hover,button:hover{background:var(--soft)}button:disabled{opacity:.65;cursor:default}.primary{background:var(--accent);color:var(--onaccent)}.primary:hover{background:var(--nav);color:var(--navInk)}.plain{border-color:var(--line);color:var(--ink)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;align-items:end;margin-bottom:14px}
+label{display:block;font-weight:670;margin:0 0 4px}input,select,textarea{font:inherit;min-height:43px;width:100%;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:var(--sheet)}
+textarea{min-height:105px;resize:vertical}input[type=checkbox]{min-height:auto;width:auto;margin-right:8px}summary{cursor:pointer;font-weight:750;min-height:34px;padding:5px 0}
+details>p:last-child{margin-bottom:8px}.crumb{font-size:.88rem;margin-bottom:14px;color:var(--muted)}
+.data-table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.93rem}.data-table th,.data-table td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.data-table thead th{background:var(--soft)}
+.table-scroll{max-width:100%;overflow:auto}.reference{font-family:var(--mono)}
+.exercise{display:grid;grid-template-columns:minmax(0,var(--question-width,42%)) minmax(0,1fr);gap:15px;align-items:start}.question{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;max-width:100%;overscroll-behavior:contain}
+.question-narrow{grid-template-columns:minmax(150px,24%) minmax(0,1fr)}.question-wide{grid-template-columns:minmax(0,52%) minmax(0,1fr)}
+.fields{display:grid;gap:10px}.field label{overflow-wrap:anywhere}.field input[aria-invalid=true]{border:2px solid var(--bad)}
+.callout{background:var(--soft);padding:10px 13px;border-left:3px solid var(--accent);margin:10px 0;overflow-wrap:anywhere}
+.error{background:var(--badbg);border-left-color:var(--bad);color:var(--bad)}.callout:empty{display:none}
+.timer{font:700 .95rem var(--mono);margin-left:auto}.timer.expired{color:var(--bad)}.examhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.split-lesson{display:grid;grid-template-columns:1.15fr 1fr;gap:15px;margin:13px 0}.stack>*+*{margin-top:12px}
+.dense{margin:5px 0 11px;padding-left:22px}.dense li{margin:4px 0}.empty{padding:16px;border:1px dashed var(--line);color:var(--muted)}
+.metric{font:750 1.35rem var(--mono);display:block;margin-bottom:4px}.focus-mode .site-head,.focus-mode footer{display:none}.focus-mode main{padding-top:13px}
+@media(max-width:790px){.hero,.split-lesson{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:610px){.site-head{flex-wrap:wrap;gap:0 8px}.site-head nav{order:3;width:100%;gap:0 13px;font-size:.91rem}.edition{margin-left:auto}.grid,.grid.two,.exercise,.question-narrow,.question-wide{grid-template-columns:minmax(0,1fr)}main{padding-top:16px}.question{top:0;z-index:2;max-height:38dvh;padding:6px 12px}.question[open] .desktop-size{display:none}.question .data-table{font-size:.85rem}.hero{gap:12px;padding:13px 0}.dense{padding-left:19px}}
+@media(max-width:370px){main,footer{width:calc(100% - 24px)}.filters{grid-template-columns:1fr}.paper,.tile{padding:11px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head">
+  <a class="brand" href="#home"><span class="mark" aria-hidden="true">[δ]</span> Trace Lab</a>
+  <nav aria-label="Primary"><a href="#curriculum">Curriculum</a><a href="#cards">Flashcards</a><a href="#exam">Assessments</a><a href="#progress">Progress</a></nav>
+  <span class="edition">NLP / V2</span>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer><a href="#about">About the project</a><span id="save-state" role="status"></span></footer>
+<noscript>Enable JavaScript to run the offline exercises.</noscript>
+<script>/* Original lessons. References identify the teaching scope, not the source of items. */
+const Curriculum = (() => {
+  const t = (id, outcome, title, deps, source, concept, why, notation, terms, rule, gap) =>
+    ({id, outcome, title, deps, source, concept, why, notation, terms, rule, gap});
+  return [
+    t('regex',1,'Regular expressions',[],'TL101 §7 Month 1 · A1 Q1 · J&M 3e §2.1',
+      'A pattern describes a family of strings. Think of a filter for whole words with a specific shape.',
+      'Patterns let you specify token shapes and check input consistently.',
+      '^ and $ anchor a whole string here. [ab] matches one listed symbol. {n} repeats the preceding atom n times.',
+      [['alphabet','The permitted symbols in a formal language.'],['anchor','A pattern assertion about a position, such as the beginning of input.'],['quantifier','An operation that controls how many times an atom may occur.']],
+      'Read the constraints left to right. Anchor the whole input, keep the prefix and suffix literal, and apply the repetition only to the middle atom.',
+      'The scored authoring dialect is finite. Backreferences, lookarounds and arbitrary pattern equivalence are outside it.'),
+    t('dfa',1,'Deterministic automata',['regex'],'TL101 Outcome 1 · Legacy J&M §2.2.1–2.2.3',
+      'A small machine holds one current state. Each input symbol tells it where to go next.',
+      'A finite-state recogniser can decide whether a token belongs to a regular language.',
+      'δ(q, a) returns one destination. A is the set of accepting states.',
+      [['DFSA','A finite-state automaton with exactly one transition per state and symbol when total.'],['accepting state','A state that permits accepting the input when no input remains.'],['dead state','A state from which no accepting state can be reached.']],
+      'Start at the marked initial state. Look up one transition for each symbol. Compare the final state with A only after the last symbol.',
+      'The lesson traces complete DFs. Arbitrary construction, minimisation and implementation exercises remain open.'),
+    t('nfsa',1,'Nondeterministic automata',['dfa'],'TL101 Outcome 1 · A1 Q2 · A3 Q1 · Legacy J&M §2.2.4–2.2.7',
+      'Several branches can be possible at once. Keep the set of all states that still have a path.',
+      'A state set makes recognition and conversion to a deterministic automaton easier to reason about.',
+      'ε is the empty string or a move consuming no symbol, depending on context. ∅ is a set with no members.',
+      [['NFSA','A finite-state recogniser that may have multiple possible moves, including optional ε-moves.'],['ε-closure','States reachable using zero or more ε-moves.'],['subset construction','A conversion in which a DFSA state represents a reachable set of NFSA states.'],['agenda','Pending configurations, ordered as a stack for DFS or a queue for BFS.']],
+      'Begin with the ε-closure of the start. For each symbol union destinations and close under ε again. At exhaustion, accept if the set intersects A.',
+      'Recognises strings and practises reachable subset transitions. Full construction, diagram drawing and executable DFS/BFS agenda comparisons remain open.'),
+    t('fst',2,'Transducers and morphology',['dfa'],'TL101 Outcomes 1–2 and §7 Month 2 · Legacy J&M Ch. 3',
+      'A transducer reads symbols and produces symbols. It can connect a word’s parts to its written form.',
+      'Morphological analysis helps a system connect related forms and apply spelling changes.',
+      'An arc x:y consumes x and emits y. ε on an output means emit nothing.',
+      [['morpheme','A form that contributes meaning or a grammatical function.'],['FST','A finite-state machine whose transitions relate input symbols to output symbols.'],['orthographic rule','A spelling rule applied in a stated environment.']],
+      'Follow the arc for each lexical symbol and concatenate its output in order. A conditional spelling rule needs a state that remembers the relevant context.',
+      'Exercises trace small symbol paths with an orthographic rule. Drawing, reverse analysis, irregular forms and programming remain open.'),
+    t('counts',3,'Tokenisation and corpus counts',[],'TL101 Outcome 3 · A3 Q2 · J&M 3e §§2.2–2.4',
+      'A token is one occurrence of a unit. A type counts that spelling once, even if it occurs many times.',
+      'Counts depend on what you treat as a token. Changing the rule changes the model’s evidence.',
+      'C(w) counts token occurrences of w. V is the vocabulary under the stated policy.',
+      [['token','One occurrence of a unit produced by tokenisation.'],['type','A distinct token form under the current normalisation policy.'],['corpus','A defined collection of texts or utterances.'],['lemmatisation','Mapping an inflected form to a dictionary form, often using context.']],
+      'Apply the stated case and punctuation policy before counting. Count every occurrence for tokens and deduplicate for types.',
+      'Explicit word policies and counts are covered. Context-sensitive lemmatisation and production pipelines are introduced, with implementation outside this release.'),
+    t('ngrams',3,'N-gram probabilities and smoothing',['counts'],'TL101 Outcome 3 and §7 Month 3 · J&M 3e Ch. 3',
+      'A bigram model predicts a next token from the previous token. Smoothing reserves probability for events absent in the sample.',
+      'Language models need meaningful probabilities even when a small corpus lacks common combinations.',
+      'P(w | h) = C(h,w) / C(h). Add-k uses [C(h,w)+k] / [C(h)+k|V|] for prediction vocabulary V.',
+      [['bigram','A sequence of two adjacent tokens.'],['history','The observed context conditioned on in a language model.'],['add-k','Adding k to each possible continuation count, with the denominator adjusted by k|V|.'],['backoff','Using a lower-order model where higher-order evidence is insufficient, with suitable normalisation.']],
+      'Count only eligible continuations of the given history. Add k to every possible continuation, including unseen events. Verify the resulting distribution sums to 1.',
+      'MLE and add-k are scored. Sentence chains, interpolation, perplexity and additional smoothing families need dedicated banks.'),
+    t('pos',4,'Part-of-speech tagging',['counts'],'TL101 Outcome 4 · A1 Q4(a–b) · J&M 3e Ch. 17',
+      'A tag labels the role of a word in its sentence. The same spelling can have different roles.',
+      'Tagging supplies evidence for parsing and can resolve ambiguity using neighbouring words.',
+      'A tagset defines labels. A toy rule in this module explicitly declares its tagset and context window.',
+      [['tagset','The inventory of labels used by a tagger or annotated corpus.'],['ambiguity','More than one plausible analysis for the same observed form.'],['transition','In an HMM tagger, the probability of a next tag given its predecessor.'],['emission','In an HMM tagger, the probability of observing a word given a tag.']],
+      'Apply the supplied contextual rule to the assigned occurrence. State which preceding token triggered it and interpret the label using the stated tagset.',
+      'Contextual toy tagging is scored. Authentic corpus tagsets and unknown-word evaluation need additional cases.'),
+    t('hmm',4,'HMM tag paths',['pos','ngrams'],'A1 Q4(b) · J&M 3e Ch. 17',
+      'An HMM scores hidden tag paths using both the plausibility of tag sequences and the words each tag can emit.',
+      'Comparing complete paths can correct an ambiguous local choice.',
+      'For displayed factors, path score = product of start, transitions and emissions. Include end factors only if the problem specifies them.',
+      [['HMM','A probabilistic model with hidden states and observable emissions.'],['Viterbi','Dynamic programming that finds a most probable path with backpointers.'],['backpointer','The previous state chosen in a best path to the current state.']],
+      'Multiply every displayed factor for each path. Compare unnormalised joint scores for the same observation without rounding before comparing.',
+      'Two candidate path scores are assessed. Full Viterbi tables, decoding with backpointers and comparative evaluation are pending.'),
+    t('cfg',5,'Context-free rules and derivations',['pos'],'TL101 Outcome 5 · A1 Q3 · J&M 3e Ch. 18',
+      'A grammar describes how a sentence can be built from smaller pieces. A production expands one category.',
+      'A derivation shows why a surface string belongs to the grammar and how constituents group together.',
+      'S is the start symbol. A → β replaces nonterminal A with β. Terminal words remain as tree leaves.',
+      [['CFG','A grammar in which each production has exactly one nonterminal on its left side.'],['terminal','A symbol that remains in the final string.'],['constituent','Words grouped together under a node in a parse.'],['leftmost derivation','A derivation expanding the leftmost remaining nonterminal at each step.']],
+      'Start with S. Expand the leftmost nonterminal using one listed rule each time. Verify the leaf order matches the target sentence.',
+      'Derivation and constituent brackets are covered. Grammar extension and different trees for the same sentence need separate assessed banks.'),
+    t('parsing',6,'Full and partial parsing',['cfg'],'TL101 Outcome 6 and §7 Month 6 · A1 Q4(c–d) · J&M 3e Ch. 18',
+      'A full parser builds a structure for an entire sentence. A chunker identifies local groups even when a full tree is unavailable.',
+      'Choose a method based on whether the downstream task needs the whole structure or just phrases.',
+      'Top-down expands from S. Bottom-up reduces tokens toward S. [NP …] marks a noun-phrase chunk.',
+      [['top-down','A method that starts with the goal symbol and expands hypotheses toward the input.'],['bottom-up','A method that starts from the input and combines recognised pieces.'],['chunk','A local span, often a flat phrase, identified without requiring a complete parse.']],
+      'Trace one expansion from the goal and one reduction from the token sequence. Check whether all tokens fit S, then mark the noun-phrase span.',
+      'First steps, complete-parse availability and chunks are assessed. Full algorithm execution, ambiguity search and programming remain open.'),
+    t('explain',7,'Explain an NLP algorithm',['nfsa','ngrams','cfg','parsing'],'TL101 Outcome 7 and §7 Month 7',
+      'A strong technical explanation lets another person reconstruct the procedure and see when it fails.',
+      'Integrated reasoning reveals whether a correct number or verdict rests on sound assumptions.',
+      'State the task, assumptions, steps, worked evidence and a limitation.',
+      [['assumption','A condition taken as given when applying a method.'],['verification','A separate check that an output meets its constraints.'],['limitation','A specific condition under which a method may fail or be unsuitable.']],
+      'Write a short explanation that ties the steps to a concrete example and identifies a specific limitation or alternative.',
+      'Guided self-marked explanations are implemented. Independent human marks and multi-algorithm essay moderation are pending.')
+  ];
+})();
+if (typeof module !== 'undefined') module.exports = Curriculum;
+
+/* Pure question generation, canonicalisation and grading. */
+const Engine = (() => {
+  const hash = text => [...String(text)].reduce((h,c) => Math.imul(h ^ c.charCodeAt(0),16777619) >>> 0,2166136261);
+  function random(seed) {
+    let state = hash(seed);
+    return n => {
+      state = (Math.imul(1664525,state)+1013904223) >>> 0;
+      return Math.floor(state / 4294967296 * n);
+    };
+  }
+  const f = (label, answer, explanation, type='text', meta={}) => ({label,answer,explanation,type,...meta});
+  const join = a => a.length ? '{'+a.map(x=>'q'+x).join(', ')+'}' : '∅';
+  const table = (heads,rows) => ({heads,rows});
+  const task = (prompt,fields,reference=null,extra={}) => ({prompt,fields,reference,...extra});
+  const levelSize = {foundation:2,guided:3,independent:4,transfer:5,advanced:6};
+  const words = ['moss','fern','reed','pine','aloe','oak','mint','rose','iris','sage','lily','palm'];
+  const tokens = r => { const i=r(words.length); return [words[i],words[(i+1+r(4))%words.length],words[(i+7+r(3))%words.length]]; };
+  const sum = a => a.reduce((s,x)=>s+x,0);
+  const chosen = (r,n) => Array.from({length:n},()=>r(2) ? 'a':'b').join('');
+  function regex(r,n) {
+    const pre=chosen(r,1+r(2)), suffix=r(2)?'x':'y', alphabet=r(2)?'ab':'ba', len=n+r(2);
+    const middle=chosen(r,len), positive=pre+middle+suffix;
+    const negative=r(2)?pre+middle.slice(1)+suffix:'z'+positive;
+    const pattern='^'+pre+'['+alphabet+']{'+len+'}'+suffix+'$';
+    return task('Write a whole-string pattern for prefix '+pre+', then exactly '+len+' symbols from {a, b}, then '+suffix+'. Use literal a/b, [ab], grouping, exact repetition and anchors. Check both supplied strings.',[
+      f('Anchored pattern',pattern,'The prefix and suffix are literal. The character class is repeated exactly '+len+' times.','regex',{pre,suffix,len}),
+      f('Accept '+positive+'?','yes','Its length, prefix, middle alphabet and suffix all match.','boolean'),
+      f('Accept '+negative+'?','no','The near-match violates the exact count or whole-input prefix.','boolean')
+    ]);
+  }
+  function automaton(r,n,type) {
+    const labels=[0,1,2], target=r(3), start=r(3);
+    const delta=labels.map(i=>['a','b'].map((_,j)=>{
+      const first=r(3);
+      if(type==='dfa') return [first];
+      if(r(4)===0) return [];
+      return [...new Set(r(2) ? [first,(first+1+r(2))%3] : [first])].sort();
+    }));
+    const eps=labels.map(i=>type==='nfsa'&&n>=4&&r(3)===0 ? [(i+1)%3] : []);
+    const closure = nodes => {
+      const seen=new Set(nodes);
+      const pending=[...seen];
+      while (pending.length) for (const next of eps[pending.pop()]) if (!seen.has(next)) {seen.add(next);pending.push(next);}
+      return [...seen].sort();
+    };
+    const word=type==='nfsa'&&n>=4&&r(5)===0 ? '' : chosen(r,n);
+    let active=closure([start]);
+    const fields=[f('Initial active set',join(active),'Start at q'+start+' and include any states reachable by ε only.','set')];
+    [...word].forEach((symbol,i)=>{
+      const old=active;
+      active=closure(old.flatMap(q=>delta[q][symbol==='a'?0:1]));
+      fields.push(f('After '+word.slice(0,i+1),join(active),'From '+join(old)+' follow '+symbol+' and take the ε-closure of the union to obtain '+join(active)+'.','set'));
+    });
+    fields.push(f('Accept the whole input?',active.includes(target)?'yes':'no','The last set '+join(active)+(active.includes(target)?' intersects ':' is disjoint from ')+'A = {q'+target+'}.','boolean'));
+    if(type==='nfsa'&&n>=5) {
+      const dest=closure(active.flatMap(q=>delta[q][0]));
+      fields.push(f('Subset-construction transition on a from the last set',join(dest),'In the corresponding DFSA this set is one state. Its a-edge goes to '+join(dest)+'.','set'));
+    }
+    return task('Trace '+(word||'ε (no symbols)')+' from q'+start+'. A = {q'+target+'}. Enter all states still possible after each prefix.',fields,
+      table(['State','a','b','ε'],delta.map((row,i)=>['q'+i,...row.map(join),join(eps[i])])),{machine:{delta,eps,start,target,word}, signature:JSON.stringify([delta,eps,start,target,word])});
+  }
+  function fst(r,n) {
+    const vowel=['a','e','i'][r(3)], stem=r(2)?'m'+vowel+'p':'t'+vowel+'k';
+    const doub=r(2)===0, end=r(2)?'ed':'ing', surface=stem+(doub?stem.at(-1):'')+end;
+    return task('Trace this toy generator for '+stem+' + '+end+'. This is the specified toy lexicon, so follow its stated flag even if the result differs from English.',[
+      f('Output from stem',stem,'Stem letters pass through unchanged.'),
+      f('Output at boundary',doub?stem.at(-1):'ε',doub?'The flagged stem emits one extra copy of its final consonant.':'This boundary emits ε, an empty output.','epsilon'),
+      f('Complete surface form',surface,'Join '+stem+', '+(doub?stem.at(-1):'ε')+' and '+end+' in order.'),
+      ...(n>=4?[f('Which state follows the boundary?','q2','The boundary arc ends in q2.')]:[])
+    ],table(['From','Input','Output','To'],[['q0',stem,stem,'q1'],['q1','+',''+(doub?stem.at(-1):'ε'),'q2'],['q2',end,end,'q3']]));
+  }
+  function counts(r,n) {
+    const [a,b,c]=tokens(r);
+    const sequence=Array.from({length:2*n+1},()=>[a,b,c][r(3)]);
+    const corpus=sequence.map((w,i)=>i%3===0?w.toUpperCase()+',':i%4===0?w+'.':w).join(' ');
+    const types=new Set(sequence), count=sequence.filter(w=>w===a).length;
+    const pairs=sequence.slice(1).filter((w,i)=>sequence[i]===a&&w===b).length;
+    return task('Count in this single document. Lowercase, remove commas and full stops, and split on whitespace. Treat every remaining word as one token.',[
+      f('Number of tokens',sequence.length,'After normalisation the token sequence is '+sequence.join(' ') +'.','number'),
+      f('Number of types',types.size,'The distinct forms are '+[...types].join(', ')+'.','number'),
+      f('C('+a+')',count,'Count each occurrence of '+a+' in the normalised sequence.','number'),
+      ...(n>=4?[f('C('+a+', '+b+')',pairs,'Count adjacent ordered pairs beginning with '+a+' and followed by '+b+'.','number')]:[])
+    ],table(['Document'],[[corpus]]));
+  }
+  function ngrams(r,n) {
+    const [h,a,b]=tokens(r), v=3, k=n>=5?1+r(3):1, c=[1+r(n+1),r(n+1),0], total=sum(c);
+    return task('Complete the bigram calculation given history '+h+'. The prediction vocabulary is exactly {'+[a,b,'other'].join(', ')+'}. k = '+k+'. All continuations of this history are shown.',[
+      f('C('+h+')',total,'Sum the continuation counts '+c.join(' + ')+'.','number'),
+      f('MLE P('+a+' | '+h+')',c[0]/total,'Use '+c[0]+'/'+total+'.','number'),
+      f('Add-'+k+' denominator',total+k*v,'Use '+total+' + '+k+' × '+v+'.','number'),
+      f('Smoothed P(other | '+h+')',k/(total+k*v),'The unseen continuation has count 0 and receives k pseudo-counts.','number'),
+      ...(n>=4?[f('Sum of all three smoothed probabilities',1,'The numerator totals equal the common denominator.','number')]:[])
+    ],table(['Continuation','Count'],[[a,c[0]],[b,c[1]],['other',0]]));
+  }
+  function pos(r,n) {
+    const pairs=[['watch','birds'],['book','seats'],['record','sounds'],['plant','seeds'],['paint','walls'],['brush','teeth'],['light','candles'],['train','dogs']];
+    const [word,obj]=pairs[r(pairs.length)], det=['the','a','this'][r(3)], modal=['can','will','may'][r(3)];
+    const contexts=[det+' '+word,'they '+modal+' '+word+' '+obj,'we '+modal+' '+word+' '+obj];
+    if(r(2)) [contexts[0],contexts[1]]=[contexts[1],contexts[0]];
+    return task('Tag '+word+' in the displayed fragments. Use toy tagset N or V. Under the supplied rules, after a determiner choose N, after a modal choose V. Assume the target immediately follows its cue.',contexts.slice(0,n>=4?3:2).flatMap((line,i)=>{
+      const before=line.split(' ')[line.split(' ').indexOf(word)-1], noun=before===det;
+      return [f('Fragment '+(i+1)+' tag',noun?'N':'V',before+' is the preceding '+(noun?'determiner.':'modal.')),f('Fragment '+(i+1)+' cue',before,'The token immediately before '+word+' is '+before+'.')];
+    }),table(['Fragment','Text'],contexts.slice(0,n>=4?3:2).map((x,i)=>[i+1,x])));
+  }
+  function hmm(r,n) {
+    const start=(2+r(7))/10, p=(1+r(8))/10, q=(1+r(8))/10;
+    const emission=()=> (1+r(8))/10;
+    const factors=[[start,emission(),p,emission()],[1-start,emission(),q,emission()]];
+    const scores=factors.map(row=>row.reduce((prod,x)=>prod*x,1));
+    const display=factors.map(row=>row.map(x=>x.toFixed(1)));
+    const winner=Math.abs(scores[0]-scores[1])<1e-8?'tie':scores[0]>scores[1]?'A':'B';
+    return task('Two candidate tag paths produce the same two-word observation. Score both and compare them. Ignore end-state factors. Enter decimals or fractions without intermediate rounding.',[
+      f('Score path A',scores[0],display[0].join(' × ')+' gives '+Number(scores[0].toFixed(5))+'.','number'),
+      f('Score path B',scores[1],display[1].join(' × ')+' gives '+Number(scores[1].toFixed(5))+'.','number'),
+      f('Higher scoring path (A, B, or tie)',winner,winner==='tie'?'Both products coincide.':'Path '+winner+' has the larger product.'),
+      ...(n>=4?[f('Path B first-tag prior',1-start,'The first-tag prior for B is the first factor of its row.','number')]:[])
+    ],table(['Path','Start prior','Emission 1','Transition','Emission 2'],[['A',...display[0]],['B',...display[1]]]));
+  }
+  function grammar(r,n,parse) {
+    const [noun,other]=tokens(r), det=['the','a','this'][r(3)], verb=['moves','rests','shines'][r(3)];
+    const det2=det==='the'?'a':'the';
+    const nounPhrase=det+' '+noun, sent=nounPhrase+' '+verb, extra=parse&&n>=4&&r(2)===1;
+    const rules=[['S','NP VP'],['NP','D N'],['VP','V'],['D',det+' | '+det2],['N',noun+' | '+other],['V',verb]];
+    const sentence=sent+(extra?' '+other:'');
+    return parse ? task('Use the given grammar on “'+sentence+'”. For bottom-up work, assume the first step converts the leftmost token to its lexical category.',[
+      f('First top-down sentential form','NP VP','Expand S using S → NP VP.'),
+      f('First bottom-up reduction (category)','D','The first word '+det+' is generated by D.'),
+      f('Whole input has a complete parse?',extra?'no':'yes',extra?'S expands to a two-word NP and one-word VP, leaving the last word unconsumed.':'S derives exactly the displayed three words.','boolean'),
+      f('Initial NP chunk as words',nounPhrase,'D N covers the first two words.'),
+      ...(n>=4?[f('Top-down form after expanding NP','D N VP','Replace NP with D N while keeping VP.')]:[])
+    ],table(['LHS','RHS'],rules)) : task('Give a leftmost derivation of “'+sent+'”. Start at S and replace one category per step.',[
+      f('After expanding S','NP VP','The only S rule gives NP followed by VP.'),
+      f('After expanding NP','D N VP','The leftmost NP becomes D N.'),
+      f('After expanding D',det+' N VP','D chooses '+det+' to match the first leaf.'),
+      f('After expanding N',nounPhrase+' VP','N chooses '+noun+'.'),
+      f('After expanding VP',nounPhrase+' V','VP expands to V before the final lexical rewrite.'),
+      f('Final leaf string',sent,'Expanding V yields '+sent+'.'),
+      ...(n>=4?[f('Bracketed NP (use [NP words])','[NP '+nounPhrase+']','The two leaves under NP are '+nounPhrase+'.')]:[])
+    ],table(['LHS','RHS'],rules));
+  }
+  function explain(r,n) {
+    const variants=[
+      ['Explain why reaching an accepting state before input is exhausted is insufficient.','An NFSA recognises complete input strings. Keep all current states as each symbol is consumed, close under ε when available, then intersect the last set with A. A branch that accepts a prefix may die on the next symbol. A transition table is needed to demonstrate this on a concrete string.'],
+      ['Explain why an unseen bigram can have nonzero probability after smoothing.','Add-k adds positive k to every candidate continuation. If C(h,x)=0, its numerator becomes k and the denominator becomes C(h)+k|V|. For C(h)=4, |V|=3, k=1, the probability is 1/7. Excess smoothing can flatten useful distinctions.'],
+      ['Compare counting tokens before and after normalisation.','Token counts use a defined segmentation rule, while types depend on normalisation. Lowercasing reduces two differently cased spellings to one type. For “Moss moss”, case-sensitive counting gives two types and lowercasing gives one. Case may carry information about names.'],
+      ['Compare complete parsing and chunking for extracting noun phrases.','A full parse derives the entire string as S. Chunking marks local spans such as [NP the reed] even if the rest is malformed. Chunking can support extraction with incomplete input. It usually omits attachment and other global structure.'],
+      ['Explain how contextual rules can resolve a predictable tag ambiguity.','A contextual tagger can prefer a verb after a modal. In “they will watch”, will cues V for watch. In “the watch”, the cues N. The rule needs a defined tagset and will fail outside its assumptions.'],
+      ['Explain how a transducer can implement a spelling alternation.','Read lexical symbols on input labels and concatenate outputs. A state can record the preceding symbol or a lexicon flag. For a flagged stem, the boundary transition can emit a repeated consonant before reading the suffix. A small transducer must encode or exclude exceptions.']
+    ];
+    const [prompt,model]=variants[r(variants.length)];
+    return task(prompt+' Write a short paragraph with the task, assumptions, procedure, example and limitation.',[],null,
+      {signature:prompt, rubric:['Names the task and states a relevant assumption','Describes the mechanism in correct order','Works a concrete example correctly','Explains a relevant specific limitation'],model});
+  }
+  const generators={regex,dfa:(r,n)=>automaton(r,n,'dfa'),nfsa:(r,n)=>automaton(r,n,'nfsa'),fst,counts,ngrams,pos,hmm,
+    cfg:(r,n)=>grammar(r,n,false),parsing:(r,n)=>grammar(r,n,true),explain};
+  function generate(topic,mode,seed) {
+    if (!Object.hasOwn(generators,topic) || !Object.hasOwn(levelSize,mode) || !/^[a-z\d-]{1,64}$/i.test(String(seed))) throw new Error('Unknown exercise');
+    const result=generators[topic](random(topic+'-'+mode+'-'+seed),levelSize[mode]);
+    return {...result,topic,mode,seed:String(seed),fingerprint:hash(topic+'-'+(result.signature||
+      JSON.stringify([result.prompt,result.reference,result.fields.map(x=>[x.label,x.answer])]))).toString(36)};
+  }
+  const clean = value => String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  function canonicalSet(input) {
+    let s=clean(input);
+    if (['∅','empty','empty set'].includes(s)) return '';
+    if (s.startsWith('{')&&s.endsWith('}')) {s=s.slice(1,-1).trim(); if(!s) return '';}
+    if (!/^q?\d+(?:(?:\s*,\s*|\s+)q?\d+)*$/.test(s)) return null;
+    return [...new Set(s.split(/[\s,]+/).map(x=>Number(x.replace('q',''))))].sort((a,b)=>a-b).join(',');
+  }
+  function number(input) {
+    const s=clean(input);
+    if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)) return Number(s);
+    const fraction=s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+    return fraction&&Number(fraction[2]) ? Number(fraction[1])/Number(fraction[2]) : NaN;
+  }
+  function check(field,input) {
+    if (!clean(input)) return false;
+    if(field.type==='number') return Math.abs(number(input)-field.answer)<1e-6;
+    if(field.type==='boolean') return (field.answer==='yes'?['yes','accept','accepted']:['no','reject','rejected']).includes(clean(input));
+    if(field.type==='set') return canonicalSet(input)===canonicalSet(field.answer);
+    if(field.type==='epsilon') return (field.answer==='ε'?['ε','epsilon','empty','empty output']:[field.answer]).includes(clean(input));
+    if(field.type==='regex') {
+      // Canonicalise a deliberately finite grammar. No user-supplied RegExp is executed.
+      const s=String(input).replace(/\s/g,'');
+      const prefix='^'+field.pre,suffix=field.suffix+'$';
+      if(!s.startsWith(prefix)||!s.endsWith(suffix)) return false;
+      const middle=s.slice(prefix.length,-suffix.length);
+      const atom=String.raw`(?:\[(?:ab|ba)\]|\((?:a\|b|b\|a)\)|\(\?:(?:a\|b|b\|a)\))`;
+      return new RegExp('^(?:'+atom+'{'+field.len+'}|'+atom+'\\{'+field.len+'\\})$').test(middle);
+    }
+    return clean(input).replace(/\s*([\[\]])\s*/g,'$1')===clean(field.answer).replace(/\s*([\[\]])\s*/g,'$1');
+  }
+  const grade=(exercise,draft)=>exercise.fields.map((field,i)=>check(field,draft[i]));
+  return {generate,grade,check,hash,random,canonicalSet,number,levelSize};
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+
+/* Local data, review intervals, and evidence rules. Times are epoch milliseconds. */
+const Progress = (() => {
+  const KEY='nlp-trace-lab-v2', LEGACY='cos4861-trace-lab-v1', DAY=86400000;
+  const LEVELS=['Not started','Recognises','Guided','Proficient','Delayed transfer'];
+  const MODES=['foundation','guided','independent','transfer','advanced'];
+  const KINDS=[...MODES,'exam','mixed','review'];
+  const fresh=()=>({version:2,attempts:[],cards:{},recent:[],session:null,legacy:null,theme:'system'});
+  const stamp=n=>Number.isSafeInteger(n)&&n>=0&&n<=4102444800000;
+  const integer=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+  const topic=id=>Curriculum.some(t=>t.id===id);
+  const identifier=x=>typeof x==='string'&&/^[a-z\d-]{1,64}$/i.test(x);
+  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const assert=(pass,reason)=>{if(!pass)throw new Error(reason);};
+  const cardIds=()=>new Set(Cards.all().map(c=>c.id));
+  function legacy(raw) {
+    assert(object(raw)&&raw.version===1&&integer(raw.level,0,4)&&Array.isArray(raw.history)&&Array.isArray(raw.errors),'This is not a valid V1 save.');
+    if(raw.history.length>500||raw.errors.length>2000) throw new Error('V1 export exceeds the migration limit.');
+    return {
+      version:1,level:raw.level,level3At:stamp(raw.level3At)?raw.level3At:null,
+      foundation:raw.foundation===true,due:stamp(raw.due)?raw.due:null,
+      repair:raw.repair===true,nextRetrieval:integer(raw.nextRetrieval,0,4)?raw.nextRetrieval:0,
+      nextTimed:integer(raw.nextTimed,0,2)?raw.nextTimed:0,history:raw.history,errors:raw.errors,session:object(raw.session)?raw.session:null
+    };
+  }
+  function validate(raw) {
+    assert(object(raw)&&raw.version===2&&Array.isArray(raw.attempts)&&raw.attempts.length<=5000,'Unsupported or oversized progress export.');
+    assert(object(raw.cards)&&Array.isArray(raw.recent)&&raw.recent.length<=11,'Invalid card or navigation history.');
+    const attempts=raw.attempts.map(a=>{
+      assert(object(a)&&topic(a.topic)&&MODES.includes(a.mode)&&KINDS.includes(a.kind)&&identifier(a.fingerprint)&&stamp(a.at)
+        &&integer(a.hints,0,4)&&integer(a.total,1,12)&&integer(a.correct,0,a.total)&&Number.isFinite(a.elapsed)&&a.elapsed>=0
+        &&(a.first===null||integer(a.first,0,a.total-1))&&typeof a.onTime==='boolean'&&typeof a.self==='boolean',
+        'Invalid attempt evidence.');
+      return {topic:a.topic,mode:a.mode,kind:a.kind,fingerprint:a.fingerprint,at:a.at,hints:a.hints,total:a.total,correct:a.correct,
+        elapsed:a.elapsed,first:a.first,onTime:a.onTime,self:a.self};
+    });
+    attempts.sort((a,b)=>a.at-b.at);
+    const ids=cardIds(), cards={};
+    for(const [id,c] of Object.entries(raw.cards)) {
+      assert(ids.has(id)&&object(c)&&stamp(c.due)&&integer(c.rating,1,3)&&integer(c.streak,0,50)
+        &&integer(c.count,1,1000000)&&integer(c.missed,0,c.count)&&typeof c.star==='boolean','Invalid flashcard evidence.');
+      cards[id]={due:c.due,rating:c.rating,streak:c.streak,count:c.count,missed:c.missed,star:c.star};
+    }
+    let session=null;
+    if(raw.session!==null) {
+      const s=raw.session;
+      assert(object(s)&&KINDS.includes(s.kind)&&Array.isArray(s.items)&&s.items.length>0&&s.items.length<=5
+        &&integer(s.index,0,s.items.length-1)&&stamp(s.started)&&(stamp(s.deadline)||s.deadline===null)
+        &&object(s.draft)&&integer(s.hints,0,4)&&typeof s.revealed==='boolean'&&typeof s.override==='boolean'
+        &&(s.result===null||(object(s.result)&&stamp(s.result.at)
+          &&(s.result.first===null||integer(s.result.first,0,11))
+          &&typeof s.result.right==='boolean'&&integer(s.result.firstScore,0,12))),'Invalid unfinished session.');
+      const items=s.items.map(x=>{
+        assert(object(x)&&topic(x.topic)&&MODES.includes(x.mode)&&identifier(x.seed),'Invalid exercise seed.');
+        return {topic:x.topic,mode:x.mode,seed:x.seed};
+      });
+      const current=Engine.generate(items[s.index].topic,items[s.index].mode,items[s.index].seed);
+      const draft={};
+      for(const [k,v] of Object.entries(s.draft)) {
+        assert((k==='paragraph'||k==='rubric'||(/^[0-9]$/.test(k)&&Number(k)<current.fields.length))&&typeof v==='string'&&v.length<=5000&&(k!=='rubric'||/^[0-4]?$/.test(v)),'Invalid unfinished answer.');
+        draft[k]=v;
+      }
+      session={kind:s.kind,items,index:s.index,started:s.started,deadline:s.deadline,draft,hints:s.hints,revealed:s.revealed,
+        override:s.override,result:s.result&&{first:s.result.first,right:s.result.right,firstScore:s.result.firstScore,at:s.result.at}};
+    }
+    return {version:2,attempts,cards,recent:[...new Set(raw.recent.filter(topic))],session,
+      legacy:raw.legacy?legacy(raw.legacy):null,theme:['system','light','dark'].includes(raw.theme)?raw.theme:'system'};
+  }
+  const score=a=>a.correct/a.total;
+  const independent=a=>!a.self&&a.hints===0&&['independent','transfer','advanced'].includes(a.mode);
+  const interval=(s,h)=>s<.8||h?1:s<.9?3:5;
+  function mastery(db,id,now=Date.now()) {
+    const attempts=db.attempts.filter(a=>a.topic===id);
+    const known=attempts.some(a=>score(a)>=.5)||Object.entries(db.cards).some(([key,c])=>key.startsWith(id+'-')&&c.rating>=2);
+    let level=known?1:0, first=null;
+    if(attempts.some(a=>score(a)>=.8)||id==='nfsa'&&db.legacy?.level>=2) level=2;
+    for(const a of attempts) {
+      if(!independent(a)||score(a)<.8) continue;
+      if(!first){first=a;level=3;continue;}
+      if(a.fingerprint!==first.fingerprint && a.at-first.at>=3*DAY && a.onTime && ['transfer','advanced'].includes(a.mode)) level=4;
+    }
+    const last=attempts.at(-1);
+    const due=last ? last.at+interval(score(last),last.hints)*DAY : null;
+    return {level,due,review:due!==null&&now>=due,attempts,last};
+  }
+  function recommend(db,now=Date.now()) {
+    for(const t of Curriculum) if(mastery(db,t.id,now).review) return {topic:t.id,mode:'review',why:'A spaced retrieval is due for '+t.title+'.'};
+    const nfsa=mastery(db,'nfsa',now);
+    if(db.legacy&&!nfsa.attempts.length) return {topic:'nfsa',mode:'guided',why:'Continue from your V1 NFSA evidence and practise the expanded trace format.'};
+    for(const t of Curriculum) {
+      const m=mastery(db,t.id,now);
+      if(m.level<3&&t.id!=='explain') return {topic:t.id,mode:m.level>=2?'independent':'foundation',
+        why:m.last&&score(m.last)<.6?'Repair recent errors with a fresh foundation exercise.':'Build evidence for '+t.title+'.',
+        ...(m.last&&score(m.last)<.6?{mode:'foundation'}:{})};
+    }
+    return {topic:'explain',mode:'guided',why:'Practise explaining an algorithm with a concrete example and limitation.'};
+  }
+  function cardResult(previous,rating,star,now=Date.now()) {
+    const streak=rating===3?Math.min((previous?.streak||0)+1,50):0;
+    const days=rating===1?1:rating===2?2:[3,5,9,16,28][Math.min(streak-1,4)];
+    return {due:now+days*DAY,rating,streak,count:Math.min((previous?.count||0)+1,1000000),
+      missed:Math.min((previous?.missed||0)+Number(rating===1),1000000),star};
+  }
+  function seed() {
+    return typeof crypto!=='undefined'&&crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(2)).join('-') :
+      Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+  }
+  function freshItem(db,topic,mode,makeSeed=seed) {
+    const past=new Set(db.attempts.filter(a=>a.topic===topic).slice(-24).map(a=>a.fingerprint));
+    let result;
+    for(let i=0;i<48;i++){
+      result={topic,mode,seed:makeSeed()};
+      if(!past.has(Engine.generate(topic,mode,result.seed).fingerprint)) break;
+    }
+    return result;
+  }
+  const readyFor=(db,t)=>t.deps.every(id=>mastery(db,id).level>=3)&&mastery(db,t.id).level>=3;
+  return {KEY,LEGACY,DAY,LEVELS,MODES,KINDS,fresh,legacy,validate,mastery,score,independent,recommend,cardResult,seed,freshItem,readyFor};
+})();
+
+const Cards = (() => {
+  const prompts = {
+    regex:['Compare','How does [ab]{3} differ from (ab){3}?','The first matches any three choices from a/b. The second matches the literal pair ab three times.'],
+    dfa:['Predict','A machine starts in q0 and q0 is accepting. Does it accept ε?','Yes. No symbol is consumed and the initial state is also the final state.'],
+    nfsa:['Missing step','Take the union of a-destinations. What comes next if ε-edges exist?','Take the ε-closure of the union before moving to the next symbol.'],
+    fst:['Notation','What does x:ε mean on a transducer arc?','Consume x and emit nothing.'],
+    counts:['Mini problem','For “Reed reed pine”, lowercased and split on whitespace, how many tokens and types?','Three tokens and two types.'],
+    ngrams:['Formula','Why is k|V| added to the denominator in add-k?','Each of the |V| possible continuations receives k pseudo-counts.'],
+    pos:['Misconception','Can a POS tagger assign the same label to “watch” in every sentence?','A contextual tagger can assign different roles. “The watch” uses a noun and “they can watch” uses a verb.'],
+    hmm:['Algorithm','Which algorithm keeps best partial path scores with backpointers?','Viterbi.'],
+    cfg:['Notation','In NP → D N, which symbols are expanded and which are introduced?','Replace NP with D followed by N.'],
+    parsing:['Compare','Can a chunker recover a noun phrase in a sentence that has no complete parse?','Yes. A chunk is a locally supported span.'],
+    explain:['Missing step','A paragraph states a task and an algorithm with its steps. What evidence is still needed?','An explicit example, assumptions and a specific limitation or comparison.']
+  };
+  const all=()=>Curriculum.flatMap(t=>[
+    ...t.terms.flatMap(([term,definition],i)=>[
+      {id:t.id+'-term-'+i,topic:t.id,format:'Term to definition',prompt:term,answer:definition},
+      {id:t.id+'-definition-'+i,topic:t.id,format:'Definition to term',prompt:definition,answer:term,typed:true}
+    ]),
+    {id:t.id+'-application',topic:t.id,format:prompts[t.id][0],prompt:prompts[t.id][1],answer:prompts[t.id][2]}
+  ]);
+  function queue(db,topic='all',filter='due',seed=Progress.seed(),now=Date.now()) {
+    const rand=Engine.random(seed), list=all().filter(c=>topic==='all'||c.topic===topic);
+    return list.filter(c=>filter==='all'||(filter==='star'?db.cards[c.id]?.star:!db.cards[c.id]||db.cards[c.id].due<=now))
+      .map(c=>({c,order:rand(100000)})).sort((a,b)=>{
+        const priority=c=>db.cards[c.id]?.rating===1 ? 0 : db.cards[c.id] ? 1 : 2;
+        return filter==='due'?(priority(a.c)-priority(b.c)||a.order-b.order):a.order-b.order;
+      }).slice(0,12).map(x=>x.c);
+  }
+  return {all,queue};
+})();
+
+/* Presentation and learner actions. Markup is escaped at dynamic text boundaries. */
+(() => {
+  const $=(selector,root=document)=>root.querySelector(selector);
+  const page=$('#main'), status=$('#save-state');
+  const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const byId=id=>Curriculum.find(t=>t.id===id);
+  const title=id=>byId(id)?.title||'Mixed topics';
+  const date=time=>time?new Intl.DateTimeFormat('en-ZA',{dateStyle:'medium',timeZone:'Africa/Johannesburg'}).format(time):'—';
+  const percent=n=>n===null?'No evidence':Math.round(100*n)+'%';
+  const names={foundation:'Foundation',guided:'Guided',independent:'Independent',transfer:'Transfer',advanced:'Advanced',exam:'Assessment',mixed:'Mixed practice',review:'Retrieval'};
+  const link=(href,label,style='')=>'<a class="btn '+style+'" href="#'+href+'">'+label+'</a>';
+  const action=(name,label,style='',data='')=>'<button type="button" class="'+style+'" data-action="'+name+'" '+data+'>'+label+'</button>';
+  const go=(topic,mode,label=names[mode],style='')=>action('start',label,style,'data-topic="'+topic+'" data-mode="'+mode+'"');
+  const option=(value,label=value)=>'<option value="'+html(value)+'">'+html(label)+'</option>';
+  const tag=value=>'<span class="label">'+html(value)+'</span>';
+  const crumb=(href,text,current)=>'<p class="crumb"><a href="#'+href+'">'+text+'</a> / '+html(current)+'</p>';
+  const grid=blocks=>'<div class="grid">'+blocks.join('')+'</div>';
+  const captionTable=(headers,rows,caption='',isReference=false)=>'<div class="table-scroll"><table class="data-table'+(isReference?' reference':'')+'">'+
+    (caption?'<caption>'+html(caption)+'</caption>':'')+'<thead><tr>'+headers.map(h=>'<th scope="col">'+html(h)+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>i===0?'<th scope="row">'+html(x)+'</th>':'<td>'+html(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  const reference=q=>q.reference?captionTable(q.reference.heads,q.reference.rows,'Question data',true):'';
+  let db=Progress.fresh(), flash=null, summary=null, dedicated=false, questionSize='', questionOpen=true, notice='';
+  let filters={search:'',outcome:'all',mastery:'all',activity:'all'};
+  const scratchDemo = new URLSearchParams(location.search).get('demo')==='1';
+  let storage=true, recovery=false;
+  try {
+    if(!scratchDemo) {
+    const raw=localStorage.getItem(Progress.KEY);
+    if(raw) db=Progress.validate(JSON.parse(raw));
+    else {
+      const prior=localStorage.getItem(Progress.LEGACY);
+      if(prior) db.legacy=Progress.legacy(JSON.parse(prior));
+    }
+    }
+  } catch {recovery=true;notice='An existing save could not be read. Restore a valid backup or confirm reset to resume saving.';}
+  function save() {
+    if(!scratchDemo&&!recovery) try {localStorage.setItem(Progress.KEY,JSON.stringify(db));storage=true;} catch {storage=false;}
+    status.textContent=scratchDemo?'Demo · session only':recovery?'Recovery mode · original save preserved':storage?'Progress stays in this browser':'Storage unavailable · export to retain progress';
+    document.documentElement.dataset.theme=db.theme;
+  }
+  function route() {
+    const raw=location.hash.replace(/^#/,'');
+    if(raw==='main') return ['home'];
+    if(!raw && db.session) return ['exercise'];
+    return (raw||'home').split('/');
+  }
+  const navigate=path=>location.hash==='#'+path?render():location.hash=path;
+  const current=()=>{const q=db.session.items[db.session.index];return Engine.generate(q.topic,q.mode,q.seed);};
+  const recent=t=>{db.recent=[t,...db.recent.filter(x=>x!==t)].slice(0,11);save();};
+  const activeLevel=t=>Progress.mastery(db,t.id);
+  const readout=t=>{const m=activeLevel(t);return 'L'+m.level+' '+(m.review?'· Review due':Progress.LEVELS[m.level]);};
+
+  function home() {
+    const rec=Progress.recommend(db), last=db.attempts.at(-1);
+    const proficient=Curriculum.filter(t=>activeLevel(t).level>=3).length;
+    const due=Curriculum.filter(t=>activeLevel(t).review).length;
+    return '<div class="hero"><section class="hero-main"><p class="eyebrow">Natural language processing practice</p>'+
+      '<h1>Work through the reasoning.</h1><p>Learn to trace automata, calculate language-model probabilities and derive parses. Start with a worked example and build up to independent practice.</p>'+
+      '<div class="actions">'+(db.session?link('exercise','Resume exercise','primary'):link('topic/'+rec.topic,'Continue learning','primary'))+
+      link('curriculum','Explore the curriculum')+link('academy','Learn from scratch')+'</div></section>'+
+      '<section class="workbench"><p class="eyebrow">Next study session</p><h2>'+html(title(rec.topic))+'</h2><p>'+html(rec.why)+'</p>'+
+      (db.session?link('exercise','Resume saved question'):go(rec.topic,rec.mode,rec.mode==='review'?'Start retrieval':'Quick practice'))+
+      '<hr><p>'+proficient+' of '+Curriculum.length+' topics independently proficient · '+due+' due for retrieval</p>'+
+      (last?'<p class="note">Latest attempt · '+html(title(last.topic))+' · '+percent(Progress.score(last))+'</p>':'<p class="note">No attempts recorded in this profile.</p>')+'</section></div>'+
+      '<section><h2>Choose a study mode</h2>'+grid([
+        tile('Foundation Academy','Open introductions and fresh beginner exercises.','academy'),
+        tile('Guided and independent practice','Choose a topic and the level of support.','curriculum'),
+        tile('Flashcards','Recall definitions, notation and short applications.','cards'),
+        tile('Assessments','Timed or untimed sets with original questions.','exam'),
+        tile('Mistake review','Revisit weak topics and see first-attempt evidence.','progress'),
+        tile('Mixed-topic practice','Alternate between objective exercises.','exam')
+      ])+'</section>';
+  }
+  const tile=(heading,desc,path)=>'<article class="tile"><div><h3><a href="#'+path+'">'+html(heading)+'</a></h3><p class="note">'+html(desc)+'</p></div></article>';
+  function listings(academy) {
+    const picked=Curriculum.filter(t=>{
+      const search=filters.search.trim().toLowerCase();
+      return (!search||[t.title,t.id,...t.terms.flat()].join(' ').toLowerCase().includes(search))
+        &&(filters.outcome==='all'||Number(filters.outcome)===t.outcome)
+        &&(filters.mastery==='all'||Number(filters.mastery)===activeLevel(t).level)
+        &&(filters.activity==='all'||filters.activity==='foundation'||filters.activity==='practical'&&t.id!=='explain'||filters.activity==='rubric'&&t.id==='explain');
+    });
+    return picked.length?grid(picked.map(t=>'<article class="tile"><div><p>'+tag('O'+t.outcome)+' '+tag(readout(t))+'</p><h2><a href="#topic/'+t.id+'">'+html(t.title)+'</a></h2><p class="note">'+html(t.concept)+'</p></div>'+
+      '<div class="actions">'+(academy?go(t.id,'foundation','Try foundation'):link('topic/'+t.id,'Open topic','plain'))+'</div></article>')):
+      '<p class="empty">No topics match those filters.</p>';
+  }
+  function curriculum(academy=false) {
+    return '<h1>'+(academy?'Foundation Academy':'Curriculum explorer')+'</h1><p class="readable">'+(academy?
+      'Every introduction and beginner exercise is open. Follow prerequisites when you want a suggested study order.':
+      'Eleven modules cover representative skills across the seven verified outcomes. Topic pages identify where assessed skills still need practice.')+'</p>'+
+      '<div class="actions">'+link(academy?'curriculum':'academy',academy?'Curriculum explorer':'Foundation Academy')+'</div>'+
+      '<details class="paper"><summary>Prerequisite map</summary>'+captionTable(['Topic','Recommended before advanced practice'],
+        Curriculum.map(t=>[t.title,t.deps.map(title).join(' · ')||'Start here']),'Topic dependencies')+
+      '<div class="actions">'+Curriculum.map(t=>link('topic/'+t.id,title(t.id),'plain')).join('')+'</div></details>'+
+      (db.recent.length?'<p class="note">Recently visited · '+db.recent.slice(0,4).map(t=>'<a href="#topic/'+t+'">'+html(title(t))+'</a>').join(' · ')+'</p>':'')+
+      '<div class="filters"><div><label for="find">Search topics or terms</label><input id="find" type="search" data-filter="search" value="'+html(filters.search)+'"></div>'+
+      '<div><label for="outcome">Outcome</label><select id="outcome" data-filter="outcome">'+option('all','All outcomes')+[1,2,3,4,5,6,7].map(o=>option(o,'Outcome '+o)).join('')+'</select></div>'+
+      '<div><label for="mastery">Mastery</label><select id="mastery" data-filter="mastery">'+option('all','All levels')+Progress.LEVELS.map((l,i)=>option(i,'L'+i+' '+l)).join('')+'</select></div>'+
+      '<div><label for="activity">Activity</label><select id="activity" data-filter="activity">'+option('all','Every activity')+option('foundation','Foundation')+option('practical','Objective practice')+option('rubric','Self-marked writing')+'</select></div></div>'+
+      '<div id="topic-results" aria-live="polite">'+listings(academy)+'</div>';
+  }
+  function topic(t) {
+    const example=Engine.generate(t.id,'foundation','model-v2'), m=activeLevel(t);
+    const missing=t.deps.filter(id=>activeLevel(byId(id)).level<3);
+    return crumb('curriculum','Curriculum',t.title)+'<p class="eyebrow">Outcome '+t.outcome+' / '+html(readout(t))+'</p><h1>'+html(t.title)+'</h1>'+
+      '<p class="readable">'+html(t.concept)+' '+html(t.why)+'</p>'+
+      '<div class="actions">'+go(t.id,'foundation','Try a beginner exercise','primary')+go(t.id,'guided')+go(t.id,'independent')+
+      link('cards/'+t.id,'Topic flashcards','plain')+'</div>'+
+      '<div class="split-lesson"><section class="paper"><h2>Worked example</h2><p>'+html(example.prompt)+'</p>'+reference(example)+
+      (example.model?'<p>'+html(example.model)+'</p>':'<ol class="dense">'+example.fields.map(f=>'<li><b>'+html(f.label)+' · '+html(typeof f.answer==='number'?Number(f.answer.toFixed(6)):f.answer)+'</b><br>'+html(f.explanation)+'</li>').join('')+'</ol>')+
+      '</section><section class="paper"><h2>Notation and terms</h2><p>'+html(t.notation)+'</p><dl>'+
+      t.terms.map(([word,meaning])=>'<dt><b>'+html(word)+'</b></dt><dd>'+html(meaning)+'</dd>').join('')+'</dl><p>'+html(t.rule)+'</p></section></div>'+
+      '<section class="paper"><h2>Progression</h2><p>Foundation starts with notation. Guided practice builds procedural fluency. Independent and transfer tasks introduce unfamiliar inputs. Timed advanced work contributes to delayed transfer evidence.</p>'+
+      (t.deps.length?'<p>Recommended prerequisites · '+t.deps.map(d=>'<a href="#topic/'+d+'">'+html(title(d))+'</a> '+tag(readout(byId(d)))).join(' · ')+'</p>':'<p>This topic has no recommended prerequisites.</p>')+
+      (!Progress.readyFor(db,t)?'<p class="note">Advanced practice is recommended after this topic and its prerequisites reach Level 3.'+
+        (missing.length?' Build proficiency in '+html(missing.map(title).join(', '))+'.':'')+'</p>':'<p>Advanced practice is recommended now.</p>')+
+      '<div class="actions">'+go(t.id,'transfer')+go(t.id,'advanced',Progress.readyFor(db,t)?'Advanced practice':'Challenge / override')+go(t.id,'review',m.review?'Start due retrieval':'Fresh retrieval')+'</div>'+
+      '<p class="note">'+html(t.source)+'. '+html(t.gap)+'</p></section>';
+  }
+  function launch(topicId,kind,seconds=0,examTopics=[]) {
+    if(db.session&&!confirm('Replace your unfinished exercise? First submissions already scored will stay in your history.'))return;
+    const t=byId(topicId);
+    const gated=t&&kind==='advanced'&&!Progress.readyFor(db,t);
+    if(gated&&!confirm('This challenge is ahead of the recommended progression. Continue anyway?'))return;
+    let items;
+    if(kind==='exam'||kind==='mixed'){
+      items=[];
+      examTopics.forEach((id,i)=>{
+        const pending=items.map(x=>({topic:x.topic,fingerprint:Engine.generate(x.topic,x.mode,x.seed).fingerprint}));
+        items.push(Progress.freshItem({...db,attempts:[...db.attempts,...pending]},id,id==='explain'?'transfer':i===0?'independent':'advanced'));
+      });
+    }else{
+      const m=activeLevel(t);
+      const mode=kind==='review'?(m.last&&Progress.score(m.last)<.6?'guided':m.level>=3?'transfer':'independent'):kind;
+      items=[Progress.freshItem(db,topicId,mode)];
+      if(kind==='review'&&mode==='transfer')seconds=180;
+    }
+    const started=Date.now();
+    db.session={kind,items,index:0,draft:{},hints:0,revealed:false,result:null,started,deadline:seconds?started+seconds*1000:null,override:Boolean(gated)};
+    summary=null;questionOpen=true;notice='';save();navigate('exercise');
+  }
+  function openHint(q,s) {
+    if(!s.hints)return '';
+    const first=s.result?.first??Math.max(0,Engine.grade(q,s.draft).indexOf(false));
+    const field=q.fields[first], t=byId(q.topic);
+    if(s.hints===1)return 'Start with '+(field?field.label.toLowerCase():'the procedure you need to describe')+'. Use the question data in order.';
+    if(s.hints===2)return t.rule;
+    if(s.hints===3)return field?field.explanation:q.rubric.join('. ')+'.';
+    return q.model||q.fields.map(x=>x.label+' → '+(typeof x.answer==='number'?Number(x.answer.toFixed(7)):x.answer)).join(' · ');
+  }
+  function exercise() {
+    const s=db.session;
+    if(!s) return '<h1>Practice workspace</h1><p>No exercise is in progress.</p>'+link('curriculum','Choose a topic','primary');
+    const q=current(), t=byId(q.topic), rubric=Boolean(q.rubric), timed=s.deadline!==null;
+    const shown=q.fields.map((field,i)=>'<div class="field"><label for="a'+i+'">'+html(field.label)+'</label><input id="a'+i+'" data-field="'+i+'" maxlength="220" autocomplete="off" spellcheck="false" value="'+html(s.draft[i])+'"'+
+      (s.result?.first===i&&!s.result.right?' aria-invalid="true"':'')+'></div>').join('');
+    const feedback=s.result?(s.result.right?'Answer verified. '+(rubric?'Self-mark recorded.':q.fields.at(-1).explanation):
+      'First step to repair · '+(rubric?'apply the rubric to your paragraph.':q.fields[s.result.first]?.label+'. '+q.fields[s.result.first]?.explanation)):'';
+    return crumb('topic/'+q.topic,t.title,names[s.kind])+'<div class="examhead">'+tag('Question '+(s.index+1)+' / '+s.items.length)+' '+tag(names[q.mode])+
+      (s.override?tag('Challenge override'):'')+action('focus',dedicated?'Exit focus mode':'Focus mode','plain')+
+      (timed?'<span id="timer" class="timer" aria-label="Time remaining"></span>':'')+'</div>'+
+      '<div class="exercise '+questionSize+'"><details class="question paper" id="question" '+(questionOpen?'open':'')+'><summary>Question &amp; reference</summary>'+
+      '<p id="question-text">'+html(q.prompt)+'</p>'+reference(q)+'<p class="note">'+html(t.notation)+'</p>'+
+      (q.mode==='guided'?'<p class="callout">'+html(t.rule)+'</p>':'')+
+      '<div class="actions desktop-size"><button type="button" class="plain" data-action="width">Change panel width</button></div></details>'+
+      '<section class="paper"><h1>'+html(t.title)+'</h1>'+
+      '<form id="answer"><div class="fields">'+(rubric?
+        '<div class="field"><label for="paragraph">Your paragraph</label><textarea id="paragraph" data-field="paragraph" maxlength="5000">'+html(s.draft.paragraph)+'</textarea></div>'+
+        (s.revealed?'<div class="callout" id="model-rubric">'+html(q.model)+'</div><label for="rubric">Criteria met out of '+q.rubric.length+'</label><ol class="dense">'+q.rubric.map(x=>'<li>'+html(x)+'</li>').join('')+'</ol>'+
+        '<select id="rubric" data-field="rubric">'+option('','Choose…')+[0,1,2,3,4].map(i=>option(i)).join('')+'</select>':''):shown)+'</div>'+
+      '<p class="callout '+(s.result&&!s.result.right?'error':'')+'" id="feedback" role="status" tabindex="-1">'+html(feedback)+'</p>'+
+      '<p class="callout" id="hint" role="status" tabindex="-1">'+html(openHint(q,s))+'</p>'+
+      '<div class="actions">'+(rubric&&!s.revealed?action('rubric','Compare with model','primary'):
+        '<button type="submit" class="primary">'+(rubric?'Record self-mark':s.result?'Check retry':'Check answer')+'</button>')+
+      (!rubric&&(!timed||s.result)&&s.hints<4?action('hint','Hint '+(s.hints+1)+' / 4'):'')+
+      (s.result?action('next',s.index+1<s.items.length?'Next question':'Finish and review'):'')+
+      action('pause','Pause','plain')+(s.items.length===1?action('regenerate','Generate new exercise','plain'):'')+
+      '</div></form></section></div>';
+  }
+  function beginFlash() {
+    const topic=$('#deck').value, filter=$('#card-filter').value;
+    flash={topic,filter,items:Cards.queue(db,topic,filter),index:0,reveal:false,draft:'',summary:[0,0,0]};
+    render();
+  }
+  function flashcards(topicId='all') {
+    if(flash){
+      const c=flash.items[flash.index];
+      if(!c)return '<h1>Flashcard session</h1><p>'+ (flash.items.length?'Forgot '+flash.summary[0]+' · Difficult '+flash.summary[1]+' · Recalled '+flash.summary[2]:'This deck has no matching cards.')+
+        '</p>'+action('card-exit','Choose another deck','primary');
+      return crumb('cards','Flashcards',title(c.topic))+'<h1>Recall before revealing</h1><section class="paper readable"><p class="eyebrow">'+html(c.format)+' / '+(flash.index+1)+' of '+flash.items.length+'</p>'+
+        '<p>'+html(c.prompt)+'</p>'+(c.typed?'<label for="recall">Your term</label><input id="recall" maxlength="100" value="'+html(flash.draft)+'">':'')+
+        (flash.reveal?'<p class="callout" id="card-answer" tabindex="-1">'+html(c.answer)+
+          (c.typed&&flash.draft.trim()?' · '+(Engine.check({type:'text',answer:c.answer},flash.draft)?'Exact term matched':'Compare your recall with the suggested term.'):'')+
+          '</p><label><input id="card-star" type="checkbox" '+((flash.star??db.cards[c.id]?.star)?'checked':'')+'> Bookmark card</label><div class="actions">'+
+          ['Forgot','Difficult','Recalled'].map((x,i)=>action('rate',x,i===2?'primary':'','data-rating="'+(i+1)+'"')).join('')+'</div>':
+          '<div class="actions">'+action('reveal','Reveal answer','primary')+'</div>')+
+        '<div class="actions">'+action('card-exit','End session','plain')+'</div></section>';
+    }
+    return '<h1>Flashcards</h1><p>Practise terminology, notation and miniature reasoning tasks. Rate yourself after checking each answer.</p>'+
+      '<section class="paper readable"><label for="deck">Deck</label><select id="deck">'+option('all','Mixed topics')+Curriculum.map(t=>option(t.id,t.title)).join('')+
+      '</select><label for="card-filter">Selection</label><select id="card-filter">'+option('due','Due and new')+option('all','All cards / random')+option('star','Bookmarked')+'</select>'+
+      '<div class="actions">'+action('card-begin','Start flashcards','primary')+link('glossary','Search glossary')+'</div></section>';
+  }
+  function gloss(query='') {
+    const term=query.toLowerCase();
+    return Curriculum.flatMap(t=>t.terms.map(([w,d])=>[w,d,t.title])).filter(row=>row.join(' ').toLowerCase().includes(term))
+      .map(([w,d,t])=>'<article class="paper"><h2>'+html(w)+'</h2><p>'+html(d)+'</p><p class="note">'+html(t)+'</p></article>').join('')||
+      '<p class="empty">No matching terms.</p>';
+  }
+  function exam(){
+    return '<h1>Assessments</h1><p class="readable">Original exam-style practice. The latest official exam format is unavailable. Choose a topic or mix several techniques, and work independently before checking.</p>'+
+      '<form id="assessment" class="paper readable"><label for="assess-topic">Coverage</label><select id="assess-topic">'+option('all','Mixed topics')+Curriculum.map(t=>option(t.id,t.title)).join('')+
+      '</select><label for="assess-time">Time limit</label><select id="assess-time">'+option('0','Untimed')+option('360','Six minutes')+option('540','Nine minutes')+
+      '</select><p class="note">Three questions. Same-topic sets stay on the selected topic. Timed clocks continue if you leave the page.</p><button class="primary" type="submit">Start assessment</button></form>';
+  }
+  const avg=list=>list.length?list.reduce((s,x)=>s+x.correct,0)/list.reduce((s,x)=>s+x.total,0):null;
+  function analytics() {
+    const independent=db.attempts.filter(Progress.independent), objective=db.attempts.filter(x=>!x.self), terms=Object.values(db.cards);
+    const outcomeRows=[1,2,3,4,5,6,7].map(o=>{const modules=Curriculum.filter(t=>t.outcome===o);
+      return ['Outcome '+o,modules.length,modules.filter(t=>activeLevel(t).level>=3).length,modules.filter(t=>activeLevel(t).level>=4).length];});
+    const review=Curriculum.filter(t=>activeLevel(t).review||activeLevel(t).last?.first!==null&&activeLevel(t).last?.first!==undefined);
+    const errors=Object.entries(objective.filter(x=>x.first!==null).reduce((acc,x)=>{const label=title(x.topic)+' · field '+(x.first+1);acc[label]=(acc[label]||0)+1;return acc;},{}))
+      .sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const levels=Curriculum.map(t=>[t.title,readout(t),activeLevel(t).attempts.length,date(activeLevel(t).due)]);
+    return '<h1>Progress and evidence</h1><p class="readable">Activity counts report participation. Mastery requires increasingly demanding evidence. Readiness remains incomplete wherever delayed transfer or independently marked explanations are missing.</p>'+
+      grid([metric(percent(avg(objective)),'Objective first-attempt accuracy'),metric(percent(avg(independent)),'Independent first-attempt accuracy'),
+        metric(objective.length?percent(objective.filter(x=>x.hints>0).length/objective.length):'No evidence','Objective attempts assisted before checking'),
+        metric(terms.length+' / '+Cards.all().length,'Cards with recorded ratings'),
+        metric(terms.filter(x=>x.rating===3&&x.streak>=2).length,'Cards recalled on at least two reviews'),
+        metric(Curriculum.filter(t=>activeLevel(t).level>=4).length+' / '+Curriculum.length,'Topics with delayed timed transfer')])+
+      '<section class="paper"><h2>Outcome evidence</h2>'+captionTable(['Outcome','Topics represented','Proficient topics','Delayed transfer topics'],outcomeRows)+
+      '<p class="note">Outcome 7 is self-marked. Use a human review for independent writing evidence. Coverage means the release has at least one representative exercise for each outcome.</p></section>'+
+      '<section class="paper"><h2>Topic mastery and due dates</h2>'+captionTable(['Topic','Status','Attempts','Next retrieval'],levels)+
+      '<p class="note">Level 3 requires ≥80% on first-pass unfamiliar independent work. Level 4 also requires a distinct, on-time transfer or advanced result at least three days later.</p></section>'+
+      '<section class="paper"><h2>Review mistakes</h2>'+(review.length?'<div class="actions">'+review.map(t=>go(t.id,'review','Review '+t.title)).join('')+'</div>':'<p>First errors and due topics will appear here.</p>')+
+      (errors.length?captionTable(['First error location','Occurrences'],errors):'')+'</section>'+
+      '<section class="paper"><h2>Recent attempts</h2>'+(db.attempts.length?captionTable(['Topic','Mode','First pass','Hints','Date'],
+        db.attempts.slice(-12).reverse().map(a=>[title(a.topic),names[a.kind]+(a.self?' (self-marked)':''),a.correct+'/'+a.total,a.hints,date(a.at)])):'<p>No attempts yet.</p>')+
+      (db.legacy?'<p>Imported V1 NFSA evidence · Level '+db.legacy.level+' · '+db.legacy.history.length+' completed sessions.</p>':'')+'</section>'+
+      '<section class="paper"><h2>Manage local progress</h2><div class="actions">'+action('export','Export JSON')+action('import','Import JSON')+action('reset','Reset progress','plain')+
+      '<input id="file" type="file" accept="application/json,.json" hidden></div><p class="note">Import replaces current V2 progress after validation and confirmation. V1 exports are added as historical evidence.</p></section>';
+  }
+  const metric=(number,label)=>'<div class="paper"><span class="metric">'+html(number)+'</span>'+html(label)+'</div>';
+  function report() {
+    if(!summary)return '<h1>Session results</h1><p>See the progress screen for recorded attempts.</p>'+link('progress','Open progress');
+    const rows=summary.attempts.map(a=>[title(a.topic),a.correct+'/'+a.total,a.first===null?'—':'Field '+(a.first+1),
+      a.hints,a.self?'Self-marked':summary.timed?(a.onTime?'On time':'Over time'):'Untimed']);
+    return '<h1>Session results</h1><p>'+html(names[summary.kind])+' · First-pass evidence</p>'+
+      captionTable(['Topic','Score','First error','Hints','Evidence'],rows)+
+      '<h2>Next revision</h2><p>'+html(Progress.recommend(db).why)+'</p><div class="actions">'+link('home','Study home','primary')+link('progress','Review mistakes')+'</div>';
+  }
+  function about() {
+    return '<h1>About Trace Lab</h1><div class="readable stack"><p>This independent portfolio project supports first-principles NLP practice. It grew from a V1 NFSA tutor and now maps a broader set of NLP reasoning skills.</p>'+
+      '<p>Question generation and checking are deterministic with a saved seed. Direct-answer checks use small explicit grammars and numeric or symbolic equivalence. Paragraphs use model answers and a self-marking rubric.</p>'+
+      '<p>All practice content is original. This project has no institutional affiliation or endorsement. AI supported implementation and drafting. Learning impact has yet to be measured in study sessions.</p>'+
+      '<div class="actions"><a class="btn" href="?demo=1#home">Open fresh demo</a><a class="btn plain" href="legacy/index.html">Open Version 1</a><a class="btn plain" href="legacy/export.html">Export Version 1 progress</a></div>'+
+      '<label for="theme">Appearance</label><select id="theme">'+option('system','Use device theme')+option('light','Light')+option('dark','Dark')+'</select></div>';
+  }
+  function render(focus=true) {
+    const [view,param]=route();
+    document.body.classList.toggle('focus-mode',dedicated&&view==='exercise');
+    document.querySelectorAll('nav a').forEach(a=>{
+      if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    const views={home,curriculum:()=>curriculum(),academy:()=>curriculum(true),topic:()=>byId(param)?topic(byId(param)):curriculum(),
+      exercise,cards:()=>flashcards(param),glossary:()=>'<h1>Glossary</h1><label for="gloss-find">Search terms and definitions</label><input id="gloss-find" type="search"><section class="stack" id="gloss-results">'+gloss()+'</section>',
+      exam,progress:analytics,summary:report,about};
+    page.innerHTML=(notice?'<p class="callout" role="status">'+html(notice)+'</p>':'')+(views[view]||home)();
+    if(view==='curriculum'||view==='academy')for(const id of ['outcome','mastery','activity'])$('#'+id).value=filters[id];
+    if(view==='cards'&&$('#deck'))$('#deck').value=byId(param)?param:'all';
+    if($('#rubric'))$('#rubric').value=db.session.draft.rubric??'';
+    if($('#theme'))$('#theme').value=db.theme;
+    if(view==='topic'&&byId(param)&&db.recent[0]!==param)recent(param);
+    if($('#question')) $('#question').addEventListener('toggle',e=>{questionOpen=e.target.open;});
+    if(focus){
+      const h=$('h1',page);if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
+    }
+    updateTimer();
+  }
+  function updateTimer() {
+    const el=$('#timer');if(!el||!db.session)return;
+    const remain=Math.max(0,Math.ceil((db.session.deadline-Date.now())/1000));
+    el.textContent=remain?Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0'):'Time elapsed';
+    el.classList.toggle('expired',!remain);
+  }
+  function assess(event) {
+    event.preventDefault();
+    const s=db.session,q=current(), self=Boolean(q.rubric), now=Date.now();
+    if(self?!s.draft.paragraph?.trim()||s.draft.rubric===undefined||s.draft.rubric==='':q.fields.some((_,i)=>!s.draft[i]?.trim())) {
+      $('#feedback').textContent='Complete each answer before checking.';
+      const missing=self?(!s.draft.paragraph?.trim()?'#paragraph':'#rubric'):'#a'+q.fields.findIndex((_,i)=>!s.draft[i]?.trim());
+      $(missing)?.focus();return;
+    }
+    const marks=self?[]:Engine.grade(q,s.draft);
+    const total=self?q.rubric.length:marks.length, correct=self?Number(s.draft.rubric):marks.filter(Boolean).length;
+    const wrong=self?(correct===total?null:0):marks.indexOf(false)===-1?null:marks.indexOf(false);
+    if(!s.result){
+      const duplicate=db.attempts.some(a=>a.fingerprint===q.fingerprint);
+      // Repeated content cannot be counted as unaided unfamiliar evidence.
+      const hints=s.hints;
+      const newAttempt={topic:q.topic,mode:duplicate&&Progress.MODES.indexOf(q.mode)>=2?'guided':q.mode,kind:s.kind,fingerprint:q.fingerprint,
+        at:now,hints,total,correct,first:wrong,elapsed:Math.max(0,Math.round((now-s.started)/1000)),
+        onTime:s.deadline!==null&&now<=s.deadline,self};
+      db.attempts.push(newAttempt);
+      if(db.attempts.length>5000)db.attempts.shift();
+    }
+    s.result={first:wrong,right:correct===total,firstScore:s.result?.firstScore??correct,at:s.result?.at??now};
+    save();render(false);
+    if(wrong!==null&&!self)$('#a'+wrong).focus();
+    else $('#feedback').focus();
+  }
+  function finishQuestion(){
+    const s=db.session;
+    if(!s?.result)return;
+    if(s.index+1<s.items.length){s.index++;s.draft={};s.hints=0;s.revealed=false;s.result=null;questionOpen=true;save();render();window.scrollTo(0,0);return;}
+    summary={kind:s.kind,timed:s.deadline!==null,attempts:db.attempts.filter(a=>a.at>=s.started&&a.kind===s.kind).slice(-s.items.length)};
+    db.session=null;dedicated=false;save();navigate('summary');
+  }
+  function exportProgress(){
+    const url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='Trace_Lab_progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function importProgress(file){
+    if(!file)return;
+    try {
+      if(file.size>3_000_000)throw new Error('Progress backup is too large.');
+      const raw=JSON.parse(await file.text());
+      if(raw.version===1){
+        const prior=Progress.legacy(raw);
+        if(!confirm('Import this V1 record as historical NFSA evidence?'))return;
+        db.legacy=prior;
+      } else {
+        const replacement=Progress.validate(raw);
+        if(!confirm('Replace all current V2 progress with this backup?'))return;
+        db=replacement;
+      }
+      recovery=false;notice='Progress imported.';flash=null;summary=null;save();render();
+    }catch(error){notice='Import rejected. '+error.message;render();}
+  }
+  page.addEventListener('input',event=>{
+    const el=event.target;
+    if(el.dataset.field!==undefined&&db.session){
+      db.session.draft[el.dataset.field]=el.value;
+      el.removeAttribute('aria-invalid');save();
+    }
+    if(el.id==='find'){filters.search=el.value;$('#topic-results').innerHTML=listings(route()[0]==='academy');}
+    if(el.id==='gloss-find')$('#gloss-results').innerHTML=gloss(el.value);
+    if(el.id==='recall'&&flash)flash.draft=el.value;
+  });
+  page.addEventListener('change',event=>{
+    const el=event.target;
+    if(el.dataset.filter&&el.id!=='find'){filters[el.dataset.filter]=el.value;$('#topic-results').innerHTML=listings(route()[0]==='academy');}
+    if(el.id==='theme'){db.theme=el.value;save();}
+    if(el.id==='file')importProgress(el.files[0]);
+    if(el.id==='card-star'&&flash)flash.star=el.checked;
+  });
+  page.addEventListener('submit',event=>{
+    if(event.target.id==='answer'){assess(event);return;}
+    if(event.target.id==='assessment'){
+      event.preventDefault();
+      const selected=$('#assess-topic').value, seconds=Number($('#assess-time').value);
+      const list=Curriculum.filter(t=>t.id!=='explain').map(t=>t.id), index=Engine.random(Progress.seed())(list.length);
+      const topics=selected==='all'?[list[index],list[(index+3)%list.length],list[(index+6)%list.length]]:[selected,selected,selected];
+      launch(null,seconds?'exam':'mixed',seconds,topics);
+    }
+  });
+  page.addEventListener('click',event=>{
+    const button=event.target.closest('[data-action]');
+    if(!button)return;
+    const name=button.dataset.action, s=db.session;
+    if(name==='start'&&byId(button.dataset.topic))launch(button.dataset.topic,button.dataset.mode);
+    if(name==='next')finishQuestion();
+    if(name==='pause'){dedicated=false;navigate('home');}
+    if(name==='focus'){dedicated=!dedicated;document.body.classList.toggle('focus-mode',dedicated);button.textContent=dedicated?'Exit focus mode':'Focus mode';}
+    if(name==='width'){
+      questionSize=questionSize===''?'question-wide':questionSize==='question-wide'?'question-narrow':'';
+      $('.exercise').className='exercise '+questionSize;
+    }
+    if(name==='hint'&&s&&s.hints<4){s.hints++;save();render(false);$('#hint').focus();}
+    if(name==='rubric'&&s){
+      if(!s.draft.paragraph?.trim()){$('#feedback').textContent='Write your paragraph before comparing.';$('#paragraph').focus();return;}
+      s.revealed=true;save();render(false);$('#model-rubric').tabIndex=-1;$('#model-rubric').focus();
+    }
+    if(name==='regenerate'&&s)launch(current().topic,s.kind);
+    if(name==='export')exportProgress();
+    if(name==='import')$('#file').click();
+    if(name==='reset'&&confirm('Reset V2 learning progress and the imported V1 copy for this browser?')){
+      db=Progress.fresh();flash=null;summary=null;recovery=false;notice='Progress reset.';save();render();
+    }
+    if(name==='card-begin')beginFlash();
+    if(name==='card-exit'){
+      if(flash?.index>0&&flash.index<flash.items.length){flash.items=flash.items.slice(0,flash.index);}
+      else flash=null;
+      render();
+    }
+    if(name==='reveal'&&flash){flash.reveal=true;render(false);$('#card-answer').focus();}
+    if(name==='rate'&&flash){
+      const card=flash.items[flash.index], rating=Number(button.dataset.rating);
+      db.cards[card.id]=Progress.cardResult(db.cards[card.id],rating,$('#card-star').checked);
+      flash.summary[rating-1]++;flash.index++;flash.reveal=false;flash.draft='';flash.star=undefined;save();render();
+    }
+  });
+  $('.skip').addEventListener('click',event=>{event.preventDefault();page.focus();});
+  window.addEventListener('hashchange',()=>{notice='';if(route()[0]!=='cards')flash=null;render();window.scrollTo(0,0);});
+  setInterval(updateTimer,500);
+  save();render();
+})();
+</script>
+</body>
+</html>
