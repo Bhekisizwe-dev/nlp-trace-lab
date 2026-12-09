@@ -1,26 +1,26 @@
-# Portfolio case study
+# NLP Trace Lab: from study friction to requirements
 
-## Product problem
+I wanted to practise the reasoning an NLP question asks for, rather than just check a final answer. The first release focused on tracing nondeterministic automata. For V2 I wanted a beginner to start on any topic, attempt original questions and return to unfinished work without reconstructing it.
 
-The first Trace Lab taught one procedure well. A learner tracing a nondeterministic machine practised carrying all active states forward and explaining the acceptance decision. The next challenge was scaling that teaching pattern across a wider module without losing clarity or treating time spent in the app as mastery.
+## Requirements I set
 
-## Decisions to discuss
+| Problem | Requirement | What a reviewer can observe |
+| --- | --- | --- |
+| Scrolling breaks my train of thought. | Keep the question and reference near the answer while I work. | On a wide screen the panel stays visible. On a narrow screen it can collapse without clearing the answer. |
+| An advanced topic can be hard to start from scratch. | Provide a plain explanation, a worked example and an open beginner exercise. | A beginner activity is available without finishing prerequisites. |
+| An interruption shouldn't cost me my working. | Resume the same question and restore the unfinished draft. | With the same browser and site address, a refresh restores both the prompt and the draft. |
+| Remembering a term isn't the same as solving an unfamiliar problem. | Offer vocabulary practice separately from independent reasoning. | Flashcard recall and guided retries do not count as independent mastery. |
 
-- **Business analysis.** Translate “I keep scrolling back to the question” into a sticky reference and a mobile interaction with observable acceptance criteria. Trace that requirement through BR-02, FR-02 and US-02.
-- **Product ownership.** Keep beginner practice open in every topic. Use prerequisites to guide advanced work and count independent performance as evidence separately from vocabulary recall.
-- **Project delivery.** Preserve the original runnable artifact, split reusable content from application state, test the grading engine and make limitations visible at release.
-- **Analytics.** Record first-pass scores, time and help. Keep retries useful for learning while retaining the first attempt. Validate impact with a delayed unseen problem.
+See the [requirements-to-test mapping](Traceability.md) for the detailed links between these behaviours and the checks.
 
-## Five-minute demonstration
+## How it works
 
-Open V2 and start an automata foundation task. Show how the reference stays visible while answering. Reopen an interrupted question to show the draft persisted. Submit a plausible wrong step and repair it using feedback. Show the difference between flashcard recall and proficiency on the progress page. Close with the curriculum matrix and the gaps around full Viterbi, complete parse traces and independently marked writing.
+The lab is a static browser application. The exercise engine uses a seed to regenerate the same exercise; the browser stores the live session and draft locally. This keeps setup small and avoids a learner account. The trade-off is that records belong to the browser profile and site address. Export/import handles deliberate transfer, not synchronisation.
 
-## Interview prompts
+## What the evidence supports
 
-**Why use local storage?** It makes a study tool usable with a small technical footprint and keeps learner data on the device. Backup and restore mitigate the main operational risk. Browser profiles and origins still have separate records.
+The [QA notes](QA-and-Release.md) document reproducible checks for exercise generation, grading, mastery rules, storage and the preserved V1. Try the [live lab](https://bhekisizwe-dev.github.io/nlp-trace-lab/) to see the workflow. These are checks of the software, not evidence that marks improved. The module coverage is representative, and some exercises still use partial traces or self-marking. A next step would be to run a small pilot and compare unsupported attempts on different problems after a delay.
 
-**Why seed questions?** A draft can resume the exact same question, a bug report can reproduce the input and a test can verify many variations. Fresh launch logic also tracks prior fingerprints so rerunning a familiar question cannot inflate mastery.
+## Development approach
 
-**What would you build next?** Start with full algorithm traces and extend the grading tests before adding more dashboards. Collect delayed unseen accuracy from trial sessions before making claims about exam readiness.
-
-**How did you use AI?** AI supported draft implementation, analysis and documentation. Explain the requirements you set, the evidence you personally reviewed and the trade-offs you can defend. Report implementation checks and learning results separately.
+I defined the study workflow and requested the question panel, open foundations, flashcards and saved progress. AI assistance produced much of the implementation, automated tests and initial documentation. I distinguish the requirements I set from the software checks and from learning outcomes that have not been measured.

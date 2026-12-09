@@ -1,31 +1,37 @@
 # NLP Trace Lab
 
-A local-first study tool for tracing automata, analysing morphology, calculating language-model probabilities and deriving parses. Version 1 is a focused NFSA tutor. Version 2 extends the same approach to representative skills across the seven COS4861 learning outcomes.
+**A study prototype for practising NLP reasoning one step at a time.**
+
+I started with a narrow problem in my Honours studies: I wanted to practise tracing nondeterministic automata, then extend that approach to more of the module. I asked for a question panel that stays in view while I work, an open beginner activity for each topic, and a way to resume the same question after an interruption.
+
+[Try the live lab](https://bhekisizwe-dev.github.io/nlp-trace-lab/) · [See the product decisions and evidence](docs/Portfolio.md) · [Open the original V1](https://bhekisizwe-dev.github.io/nlp-trace-lab/legacy/)
+
+## A 60-second walkthrough
+
+1. Open the [NFSA topic](https://bhekisizwe-dev.github.io/nlp-trace-lab/#topic/nfsa) and choose **Try a beginner exercise**.
+2. Enter a partial answer, refresh and reopen the exercise. The same prompt and draft should return in the same browser.
+3. Compare [the question-panel requirement](docs/BRD.md) with [its acceptance criteria](docs/User-Stories.md). That is one example of turning a study frustration into an observable behaviour.
+
+## What's in scope
+
+The lab provides worked examples, generated exercises, flashcards and practice assessments across seven mapped outcomes. It distinguishes recognition and guided practice from independent performance. Progress is stored in the browser; there are no accounts or cross-device synchronisation. Export a JSON backup before switching browsers or site addresses.
+
+The questions are original, not official assessments. Full Viterbi and parsing traces and independently marked written answers remain gaps. I haven't measured whether the lab improves learning outcomes.
+
+## Development approach
+
+I set the learning and usability requirements. AI assistance was substantial: it produced much of the implementation, automated tests and initial documentation from those requirements. The repository separates product decisions, implementation checks and evidence still needed.
 
 ## Run locally
 
-Use Node.js 22 or later. The application uses browser APIs and has no package dependencies.
+Use Node.js 22 or later. No package installation is needed.
 
 ```sh
 node --test tests/*.cjs
 node build.cjs
+python3 -m http.server 8000 --directory dist
 ```
 
-Open `dist/index.html` in your browser. For normal local persistence across refreshes, serve the build from a consistent URL such as `http://localhost:8000` using `python3 -m http.server 8000 --directory dist`. Open `legacy/index.html` for the original standalone V1, or choose Version 1 on the V2 About page.
+Open `http://localhost:8000`. On Windows, use `py -3` in place of `python3` if needed. V1 is available at `/legacy/`. To transfer existing V1 progress, serve the generated V1 export page from the original browser origin, export its JSON, then import through V2 **Progress**. A V2 backup import replaces the current V2 record after validation and confirmation.
 
-## Study
-
-Choose a topic or a study mode from the landing page. Start with a worked example and a beginner exercise. Use guided practice to repair mistakes and independent practice to establish proficiency. Use the question panel to keep the prompt and its reference table visible while you enter your reasoning. On narrow screens, the prompt can collapse to leave room for answers.
-
-Progress and drafts stay in the current browser profile. Export a JSON backup before changing browser, device or site address. To recover V1 history from the original browser origin, serve the generated V1 export page from that origin, export its JSON and then import it through V2 Progress. Importing a V2 backup replaces the current V2 record after validation and confirmation.
-
-## Product documentation
-
-- [Business requirements](docs/BRD.md)
-- [Functional requirements](docs/FRD.md)
-- [User stories and backlog](docs/User-Stories.md)
-- [Curriculum and requirements traceability](docs/Traceability.md)
-- [QA and release notes](docs/QA-and-Release.md)
-- [Portfolio case study and interview guide](docs/Portfolio.md)
-
-The project is independent and uses original questions. Assessment sets are practice simulations. Open-ended explanations use a self-marking rubric. The curriculum map records assessed skills and gaps. Learning impact has yet to be measured.
+[Business requirements](docs/BRD.md) · [Functional requirements](docs/FRD.md) · [Stories](docs/User-Stories.md) · [Coverage and traceability](docs/Traceability.md) · [QA and release notes](docs/QA-and-Release.md)
